@@ -13,35 +13,35 @@
       url: 'https://weather.dialcheck.io/', name: 'DopplerIQ', color: '#2563eb',
       items: [
         { tag: 'Severe weather', img: 'Dszpics1.jpg', h: 'Stay aware of severe weather.', s: 'Live radar, tornado warnings and alerts for where you are.', cta: 'Open live radar' },
-        { tag: 'Pro radar', img: 'Supercell7_-_NOAA.jpg', h: 'Try a professional weather app.', s: 'Doppler velocity, storm tracks and the radar the pros use.', cta: 'Try DopplerIQ free' },
+        { tag: 'Pro radar', img: 'Supercell7_-_NOAA.jpg', h: 'Try a professional weather app.', s: 'Doppler velocity, storm tracks and the radar the pros use.', cta: 'Try DopplerIQ' },
         { tag: 'Lightning', img: 'Lightning_NOAA.jpg', h: 'Lightning close by? Know first.', s: 'Lightning and storm alerts for the places you care about.', cta: 'Get alerts' },
         { tag: 'Hail', img: 'Hailstorm.jpg', h: 'Hail on the way?', s: 'See hail cores on live radar before they reach you.', cta: 'Check the radar' },
         { tag: 'Wildfire', img: 'Deerfire.jpg', h: 'Fires and smoke, on one map.', s: 'Track wildfires, smoke and air quality live.', cta: 'See the map' },
         { tag: 'Hurricanes', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: 'Hurricane season? Be ready.', s: 'Live cones, tracks and spaghetti models in one app.', cta: 'Track storms' },
         { tag: 'Tornado warnings', img: 'Isolated_supercell_-_NOAA.jpg', h: 'Seconds matter. Get the warning.', s: 'Tornado and severe thunderstorm warnings drawn right on the map.', cta: 'See warnings now' },
-        { tag: 'Live radar', img: 'Supercell7_-_NOAA.jpg', h: 'Radar that keeps up with the storm.', s: 'Velocity, echo tops, rain rate and more. Free to start.', cta: 'Open DopplerIQ' }
+        { tag: 'Live radar', img: 'Supercell7_-_NOAA.jpg', h: 'Radar that keeps up with the storm.', s: 'Velocity, echo tops, rain rate and more.', cta: 'Open DopplerIQ' }
       ]
     },
     claimsheet: {
       url: 'https://claimsheet.io/', name: 'ClaimSheet', color: '#16a34a',
       items: [
-        { tag: 'Tornado damage', img: 'FEMA_-_44359_-_Oklahoma_tornado_destroyed_home.jpg', h: 'Tornado took your stuff?', s: 'List everything you lost in one place. Adjuster-ready.', cta: 'Start my list free' },
-        { tag: 'Hurricane damage', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: "Don't leave money on the table.", s: 'Every item counts. Build your contents list tonight.', cta: 'Start my list free' },
-        { tag: 'Storm damage', img: 'Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg', h: 'Storm damage? Get your claim ready.', s: 'Photos, prices and ages for every item, organized.', cta: 'Start my list free' },
-        { tag: 'Hail damage', img: 'Golf_ball_sized_hail_-_NOAA.jpg', h: 'Hail damage? Document it right.', s: 'Your adjuster will want a list. Make it in minutes.', cta: 'Start my list free' },
-        { tag: 'Fire loss', img: 'Deerfire.jpg', h: 'Lost it all in a fire?', s: 'Rebuild your contents list room by room, item by item.', cta: 'Start my list free' },
-        { tag: 'From an adjuster', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: 'Built by a former claims adjuster.', s: 'Snap a photo and we fill in the item, brand and price.', cta: 'Try it free' },
-        { tag: 'Tree damage', img: 'Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg', h: 'Tree came through the roof?', s: 'Get every damaged item on paper before cleanup starts.', cta: 'Start my list free' }
+        { tag: 'Tornado damage', img: 'FEMA_-_44359_-_Oklahoma_tornado_destroyed_home.jpg', h: 'Tornado took your stuff?', s: 'List everything you lost in one place. Adjuster-ready.', cta: 'Start my list' },
+        { tag: 'Hurricane damage', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: "Don't leave money on the table.", s: 'Every item counts. Build your contents list tonight.', cta: 'Start my list' },
+        { tag: 'Storm damage', img: 'Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg', h: 'Storm damage? Get your claim ready.', s: 'Photos, prices and ages for every item, organized.', cta: 'Start my list' },
+        { tag: 'Hail damage', img: 'Golf_ball_sized_hail_-_NOAA.jpg', h: 'Hail damage? Document it right.', s: 'Your adjuster will want a list. Make it in minutes.', cta: 'Start my list' },
+        { tag: 'Fire loss', img: 'Deerfire.jpg', h: 'Lost it all in a fire?', s: 'Rebuild your contents list room by room, item by item.', cta: 'Start my list' },
+        { tag: 'From an adjuster', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: 'Built by a former claims adjuster.', s: 'Snap a photo and we fill in the item, brand and price.', cta: 'Try ClaimSheet' },
+        { tag: 'Tree damage', img: 'Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg', h: 'Tree came through the roof?', s: 'Get every damaged item on paper before cleanup starts.', cta: 'Start my list' }
       ]
     },
     dialcheck: {
       url: 'https://dialcheck.io/', name: 'DialCheck', color: '#f2a516',
       items: [
-        { tag: 'Free lookup', h: 'Who keeps calling you?', s: 'Look up any number free. See spam reports first.', cta: 'Check a number', caller: 'Unknown', label: 'Spam Risk' },
-        { tag: 'Scam alert', h: 'Spam or legit? Check it.', s: 'Thousands of scam and robocall numbers reported.', cta: 'Look it up free', caller: '(478) 555-0193', label: 'Possible Scam' },
-        { tag: 'Free lookup', h: "Don't answer blind.", s: 'Caller name, carrier and spam reports in seconds.', cta: 'Check a number', caller: 'No Caller ID', label: 'Reported 42 times' },
-        { tag: 'Robocalls', h: 'Tired of robocalls?', s: 'See if a number is a known robocaller before you pick up.', cta: 'Check it free', caller: '(800) 555-0148', label: 'Robocall' },
-        { tag: 'Missed call', h: 'Missed a call? See who it was.', s: 'Free reverse phone lookup. No sign-up.', cta: 'Look it up', caller: '(321) 555-0172', label: 'Unknown Caller' },
+        { tag: 'Number lookup', h: 'Who keeps calling you?', s: 'Look up any number. See spam reports first.', cta: 'Check a number', caller: 'Unknown', label: 'Spam Risk' },
+        { tag: 'Scam alert', h: 'Spam or legit? Check it.', s: 'Thousands of scam and robocall numbers reported.', cta: 'Look it up', caller: '(478) 555-0193', label: 'Possible Scam' },
+        { tag: 'Caller ID', h: "Don't answer blind.", s: 'Caller name, carrier and spam reports in seconds.', cta: 'Check a number', caller: 'No Caller ID', label: 'Reported 42 times' },
+        { tag: 'Robocalls', h: 'Tired of robocalls?', s: 'See if a number is a known robocaller before you pick up.', cta: 'Check it', caller: '(800) 555-0148', label: 'Robocall' },
+        { tag: 'Missed call', h: 'Missed a call? See who it was.', s: 'Reverse phone lookup. No sign-up.', cta: 'Look it up', caller: '(321) 555-0172', label: 'Unknown Caller' },
         { tag: 'Scam alert', h: 'Is that call a scam?', s: 'Check spam reports from people who got the same call.', cta: 'Check a number', caller: 'Spam Likely', label: 'Reported 118 times' }
       ]
     }

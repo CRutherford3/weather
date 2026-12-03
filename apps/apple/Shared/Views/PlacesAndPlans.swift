@@ -77,8 +77,8 @@ struct AdBanner: View {
     }
     private var subtitle: String {
         switch house {
-        case .claimSheet: return "List everything you lost with ClaimSheet. Start free."
-        case .dialCheck: return "Look up any number free with DialCheck"
+        case .claimSheet: return "List everything you lost with ClaimSheet."
+        case .dialCheck: return "Look up any number with DialCheck"
         case .plus: return "Every map layer, no ads. From $24.99/yr"
         }
     }
