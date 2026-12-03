@@ -30,6 +30,7 @@ export const WIDGETS = {
   minimap: { title: 'Live Radar', cat: 'Your Location', size: 'l', kind: 'local' },
   doppler: { title: 'Doppler Radar (Pro)', cat: 'Your Location', size: 'l', kind: 'local' },
   nwsloop: { title: 'Local NWS Radar Loop', cat: 'Your Location', size: 'm', kind: 'local' },
+  goes_meso: { title: '1-Minute Satellite (GOES Mesoscale)', cat: 'Satellite Sectors', size: 'l', kind: 'local' },
   site_loop: { title: 'Radar Site Loop (Pro)', cat: 'Radar Loops', size: 'm', kind: 'local' },
   aqi: { title: 'Air Quality', cat: 'Your Location', size: 's', kind: 'local' },
   sun: { title: 'Sun & Moon', cat: 'Your Location', size: 's', kind: 'local' },
@@ -314,6 +315,7 @@ function render() {
   fillSiteSelects();
   $$('[data-marine]').forEach((el) => window.dispatchEvent(new CustomEvent('marine-card', { detail: el })));
   $$('[data-hh]').forEach((el) => window.dispatchEvent(new CustomEvent('hail-history', { detail: el })));
+  $$('[data-meso]').forEach((sel) => initMeso(sel));
   wireAlerts($('#dashGrid'));
 }
 
@@ -346,6 +348,7 @@ function bodyHTML(w, def) {
   if (w.type === 'marine_links') return marineHTML();
   if (w.type === 'doppler') return has('pro') ? `<div class="site-ctl"><select data-dsite="${w.id}"><option>Loading radar sites…</option></select><div class="seg small"><button data-dprod="N0B" data-w="${w.id}" class="${(w.params?.prod || 'N0B') === 'N0B' ? 'on' : ''}">Reflectivity</button><button data-dprod="N0S" data-w="${w.id}" class="${w.params?.prod === 'N0S' ? 'on' : ''}">Velocity</button></div></div><div class="dop-map" data-dop="${w.id}"></div><div class="dop-bar"><button class="w-btn" data-dplay="${w.id}">❚❚</button><span class="dop-time" data-dtime="${w.id}">Loading scans…</span><button class="w-btn" data-dreset="${w.id}" title="Back to the default view">Reset view</button><span class="muted small">Click the map, then scroll to zoom · tap a radar dot to switch</span></div>` : `<div class="locked-card"><p>Your own Doppler radar: pick any of the 159 NEXRAD sites and loop its reflectivity or storm-relative velocity on a live map. Part of DopplerIQ Pro.</p><button class="btn" data-unlock="site">Unlock with Pro</button></div>`;
   if (w.type === 'site_loop') return has('pro') ? siteLoopHTML(w) : `<div class="locked-card"><p>Pick any of the 159 NEXRAD radars and watch its reflectivity or velocity loop. Part of DopplerIQ Pro.</p><button class="btn" data-unlock="site">Unlock with Pro</button></div>`;
+  if (w.type === 'goes_meso') return `<div class="site-ctl"><select data-meso="${w.id}"><option>Finding active sectors…</option></select><div class="seg small">${['GEOCOLOR', 'Sandwich', '13'].map((b) => `<button data-mband="${b}" data-w="${w.id}" class="${(w.params?.band || 'GEOCOLOR') === b ? 'on' : ''}">${b === '13' ? 'Infrared' : b === 'GEOCOLOR' ? 'True color' : 'Storm tops'}</button>`).join('')}</div></div><div data-mesoimg="${w.id}"><div class="empty">Loading…</div></div><div class="muted small">NOAA points these sectors at storms, hurricanes and fires and scans them every 30 to 60 seconds. Updates every minute.</div>`;
   if (w.type === 'hailhist') return '<div class="hail-hist" data-hh></div>';
   if (w.type === 'marine') return '<div data-marine></div>';
   if (!M) return '<div class="empty">Loading…</div>';
@@ -571,3 +574,28 @@ function add(type, params) {
   toast(`Added ${params?.title || WIDGETS[type].title}`);
   setTimeout(() => $('#dashGrid > .widget:last-child')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
 }
+
+// ---------- 1-minute GOES mesoscale sectors ----------
+let mesoP = null;
+const mesoList = () => (mesoP ||= fetch('/api/meso').then((r) => r.json()).then((j) => j.sectors || []).catch(() => { mesoP = null; return []; }));
+async function initMeso(sel) {
+  const w = layout.find((x) => x.id === sel.dataset.meso); if (!w) return;
+  const box = document.querySelector(`[data-mesoimg="${w.id}"]`);
+  const list = await mesoList();
+  if (!list.length) { sel.innerHTML = '<option>No sectors available</option>'; if (box) box.innerHTML = '<div class="empty">Mesoscale imagery is unavailable right now.</div>'; return; }
+  const here = ctx.loc;
+  const dist = (s) => (here ? (s.latN - here.lat) ** 2 + ((s.lonE - here.lon) * Math.cos(here.lat * Math.PI / 180)) ** 2 : 0);
+  const sorted = [...list].sort((a, b) => dist(a) - dist(b));
+  const key = (s) => `${s.sat}|${s.lat}|${s.lon}`;
+  const cur = sorted.find((s) => key(s) === w.params?.sector) || sorted[0];
+  sel.innerHTML = sorted.map((s) => `<option value="${key(s)}"${s === cur ? ' selected' : ''}>${esc(s.label)} (${s.sat === 'G19' ? 'GOES East' : 'GOES West'})</option>`).join('');
+  sel.onchange = () => { w.params = { ...(w.params || {}), sector: sel.value }; save(); render(); };
+  const band = w.params?.band || 'GEOCOLOR';
+  const src = cur.img.replace('/GEOCOLOR/', `/${band}/`);
+  if (box) box.innerHTML = `<a href="${esc(cur.page)}" target="_blank" rel="noopener"><img class="w-img" data-src="${esc(src)}" data-refresh="1" src="${esc(bust(src, 1))}" alt="${esc(cur.label)} satellite" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'empty',textContent:'Image unavailable right now'}))"></a>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-mband]'); if (!b) return;
+  const w = layout.find((x) => x.id === b.dataset.w); if (!w) return;
+  w.params = { ...(w.params || {}), band: b.dataset.mband }; save(); render();
+});
