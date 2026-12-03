@@ -1,5 +1,5 @@
 /* Cross-promo ads for DopplerIQ, ClaimSheet and DialCheck.
-   Same file on all three sites. Drop <div class="xpromo-slot" data-brand="claimsheet"></div>
+   Same file on all three sites. Drop <div class="xpromo-slot" data-rotate="claimsheet,doppleriq"></div>
    (or data-brand="doppleriq" / "dialcheck" / "any") anywhere and include this script.
    data-size="wide" (default), "box" or "mini" picks the layout.
    Photos are public domain (NOAA, FEMA, BLM) from Wikimedia Commons. */
@@ -17,7 +17,9 @@
         { tag: 'Lightning', img: 'Lightning_NOAA.jpg', h: 'Lightning close by? Know first.', s: 'Lightning and storm alerts for the places you care about.', cta: 'Get alerts' },
         { tag: 'Hail', img: 'Hailstorm.jpg', h: 'Hail on the way?', s: 'See hail cores on live radar before they reach you.', cta: 'Check the radar' },
         { tag: 'Wildfire', img: 'Deerfire.jpg', h: 'Fires and smoke, on one map.', s: 'Track wildfires, smoke and air quality live.', cta: 'See the map' },
-        { tag: 'Hurricanes', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: 'Hurricane season? Be ready.', s: 'Live cones, tracks and spaghetti models in one app.', cta: 'Track storms' }
+        { tag: 'Hurricanes', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: 'Hurricane season? Be ready.', s: 'Live cones, tracks and spaghetti models in one app.', cta: 'Track storms' },
+        { tag: 'Tornado warnings', img: 'Isolated_supercell_-_NOAA.jpg', h: 'Seconds matter. Get the warning.', s: 'Tornado and severe thunderstorm warnings drawn right on the map.', cta: 'See warnings now' },
+        { tag: 'Live radar', img: 'Supercell7_-_NOAA.jpg', h: 'Radar that keeps up with the storm.', s: 'Velocity, echo tops, rain rate and more. Free to start.', cta: 'Open DopplerIQ' }
       ]
     },
     claimsheet: {
@@ -27,7 +29,9 @@
         { tag: 'Hurricane damage', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: "Don't leave money on the table.", s: 'Every item counts. Build your contents list tonight.', cta: 'Start my list free' },
         { tag: 'Storm damage', img: 'Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg', h: 'Storm damage? Get your claim ready.', s: 'Photos, prices and ages for every item, organized.', cta: 'Start my list free' },
         { tag: 'Hail damage', img: 'Golf_ball_sized_hail_-_NOAA.jpg', h: 'Hail damage? Document it right.', s: 'Your adjuster will want a list. Make it in minutes.', cta: 'Start my list free' },
-        { tag: 'Fire loss', img: 'Deerfire.jpg', h: 'Lost it all in a fire?', s: 'Rebuild your contents list room by room, item by item.', cta: 'Start my list free' }
+        { tag: 'Fire loss', img: 'Deerfire.jpg', h: 'Lost it all in a fire?', s: 'Rebuild your contents list room by room, item by item.', cta: 'Start my list free' },
+        { tag: 'From an adjuster', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: 'Built by a former claims adjuster.', s: 'Snap a photo and we fill in the item, brand and price.', cta: 'Try it free' },
+        { tag: 'Tree damage', img: 'Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg', h: 'Tree came through the roof?', s: 'Get every damaged item on paper before cleanup starts.', cta: 'Start my list free' }
       ]
     },
     dialcheck: {
@@ -35,7 +39,10 @@
       items: [
         { tag: 'Free lookup', h: 'Who keeps calling you?', s: 'Look up any number free. See spam reports first.', cta: 'Check a number', caller: 'Unknown', label: 'Spam Risk' },
         { tag: 'Scam alert', h: 'Spam or legit? Check it.', s: 'Thousands of scam and robocall numbers reported.', cta: 'Look it up free', caller: '(478) 555-0193', label: 'Possible Scam' },
-        { tag: 'Free lookup', h: "Don't answer blind.", s: 'Caller name, carrier and spam reports in seconds.', cta: 'Check a number', caller: 'No Caller ID', label: 'Reported 42 times' }
+        { tag: 'Free lookup', h: "Don't answer blind.", s: 'Caller name, carrier and spam reports in seconds.', cta: 'Check a number', caller: 'No Caller ID', label: 'Reported 42 times' },
+        { tag: 'Robocalls', h: 'Tired of robocalls?', s: 'See if a number is a known robocaller before you pick up.', cta: 'Check it free', caller: '(800) 555-0148', label: 'Robocall' },
+        { tag: 'Missed call', h: 'Missed a call? See who it was.', s: 'Free reverse phone lookup. No sign-up.', cta: 'Look it up', caller: '(321) 555-0172', label: 'Unknown Caller' },
+        { tag: 'Scam alert', h: 'Is that call a scam?', s: 'Check spam reports from people who got the same call.', cta: 'Check a number', caller: 'Spam Likely', label: 'Reported 118 times' }
       ]
     }
   };
@@ -46,7 +53,7 @@
     + '.xp-ad:hover .xp-bg{transform:scale(1.08)}'
     + '.xp-ad:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,8,15,.92) 0%,rgba(5,8,15,.72) 45%,rgba(5,8,15,.15) 100%)}'
     + '.xp-body{position:relative;display:grid;gap:6px;align-content:center;padding:20px 22px;max-width:62%;min-height:inherit;box-sizing:border-box}'
-    + '.xp-tag{justify-self:start;font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--xp);color:#fff}'
+    + '.xp-tag{justify-self:start;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:var(--xp);color:#fff}'
     + '.xp-h{font-weight:800;font-size:clamp(19px,2.3vw,26px);line-height:1.12;letter-spacing:-.01em;text-shadow:0 2px 10px rgba(0,0,0,.4)}'
     + '.xp-s{font-size:14px;line-height:1.4;color:rgba(255,255,255,.86)}'
     + '.xp-cta{justify-self:start;margin-top:6px;font-weight:800;font-size:14px;padding:10px 16px;border-radius:10px;background:var(--xp);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}'
@@ -61,28 +68,56 @@
     + '.xp-ad.xp-box .xp-phone{top:12px;bottom:auto;height:96px;width:118px;padding-top:12px;right:14px;border-radius:18px}.xp-ad.xp-box .xp-phone b{font-size:12px}.xp-ad.xp-box .xp-phone i{font-size:9.5px}.xp-ad.xp-box .xp-phone .xp-btns{display:none}'
     + '.xp-ad.xp-mini{min-height:0;height:100%;border-radius:12px}.xp-ad.xp-mini .xp-body{max-width:none;padding:8px 12px;gap:2px}.xp-ad.xp-mini .xp-s,.xp-ad.xp-mini .xp-tag,.xp-ad.xp-mini .xp-brand,.xp-ad.xp-mini .xp-phone,.xp-ad.xp-mini .xp-adlabel{display:none}.xp-ad.xp-mini .xp-h{font-size:14px}.xp-ad.xp-mini .xp-cta{margin:0;padding:0;background:none;box-shadow:none;font-size:12px;color:var(--xp)}'
     + '.xp-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}'
-    + '@media (max-width:560px){.xp-body{max-width:72%}.xp-ad.xp-dial .xp-body{max-width:60%}.xp-phone{width:100px;right:12px}.xp-h{font-size:20px}}';
+    + '.xp-stage{display:grid}.xp-stage>.xp-ad{grid-area:1/1;transition:opacity .6s ease,transform .2s,box-shadow .2s}.xp-stage>.xp-ad.xp-in,.xp-stage>.xp-ad.xp-out{opacity:0}'
+    + '@media (max-width:560px){.xp-body{max-width:none;padding-top:70px}.xp-ad:after{background:linear-gradient(0deg,rgba(5,8,15,.95) 0%,rgba(5,8,15,.75) 55%,rgba(5,8,15,.2) 100%)}.xp-ad.xp-dial .xp-body{padding-top:20px}.xp-ad.xp-dial .xp-body{max-width:60%}.xp-phone{width:100px;right:12px}.xp-h{font-size:20px}}';
 
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var used = {};
-  function pick(brand) {
-    var list = ADS[brand].items, start = Math.floor(Math.random() * list.length);
-    for (var i = 0; i < list.length; i++) { var k = brand + ((start + i) % list.length); if (!used[k]) { used[k] = 1; return list[(start + i) % list.length]; } }
-    return list[start];
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  // Build a rotation list. Several brands are interleaved: A, B, A, B...
+  function pool(brands) {
+    var lists = brands.map(function (br) { return shuffle(ADS[br].items.map(function (it) { return { b: br, a: it }; })); });
+    var out = [], max = Math.max.apply(null, lists.map(function (l) { return l.length; }));
+    for (var i = 0; i < max; i++) for (var k = 0; k < lists.length; k++) if (lists[k][i]) out.push(lists[k][i]);
+    // avoid showing the same creative as another slot on first paint
+    for (var n = 0; n < out.length; n++) { var key = out[0].b + out[0].a.h; if (!used[key]) { used[key] = 1; break; } out.push(out.shift()); }
+    return out;
   }
-  function render(el) {
-    var brand = el.getAttribute('data-brand') || 'any';
-    if (brand === 'any') { var opts = ['doppleriq', 'claimsheet', 'dialcheck'].filter(function (b) { return b !== SRC; }); brand = opts[Math.floor(Math.random() * opts.length)]; }
-    var b = ADS[brand]; if (!b) return;
-    var a = pick(brand), size = el.getAttribute('data-size') || 'wide';
-    var href = b.url + '?s=' + SRC;
-    var html = '<a class="xp-ad xp-' + size + (brand === 'dialcheck' ? ' xp-dial' : '') + '" style="--xp:' + b.color + '" href="' + href + '" target="_blank" rel="noopener">'
-      + (a.img ? '<img class="xp-bg" alt="" loading="lazy" src="' + photo(a.img) + '" onerror="this.remove()">' : '')
+  function card(br, a, size) {
+    var b = ADS[br], href = b.url + '?s=' + SRC;
+    return '<a class="xp-ad xp-' + size + (br === 'dialcheck' ? ' xp-dial' : '') + '" style="--xp:' + b.color + '" href="' + href + '" target="_blank" rel="noopener">'
+      + (a.img ? '<img class="xp-bg" alt="" src="' + photo(a.img) + '" onerror="this.remove()">' : '')
       + (a.caller ? '<span class="xp-phone" aria-hidden="true"><small style="font-size:9.5px;color:#aaa">incoming call</small><b>' + esc(a.caller) + '</b><i>' + esc(a.label) + '</i><span class="xp-btns"><span></span><span></span></span></span>' : '')
       + '<span class="xp-adlabel">Ad</span>'
       + '<span class="xp-body"><span class="xp-tag">' + b.name + ' &middot; ' + esc(a.tag) + '</span><span class="xp-h">' + esc(a.h) + '</span><span class="xp-s">' + esc(a.s) + '</span><span class="xp-cta">' + esc(a.cta) + ' &rsaquo;</span></span>'
       + '</a>';
-    el.innerHTML = html;
+  }
+  function render(el) {
+    var spec = el.getAttribute('data-rotate') || el.getAttribute('data-brand') || 'any', brands;
+    if (spec === 'any') brands = ['doppleriq', 'claimsheet', 'dialcheck'].filter(function (x) { return x !== SRC; });
+    else brands = spec.split(',').map(function (x) { return x.trim(); }).filter(function (x) { return ADS[x]; });
+    if (!brands.length) return;
+    var list = pool(brands), size = el.getAttribute('data-size') || 'wide', i = 0;
+    el.classList.add('xp-stage');
+    el.innerHTML = card(list[0].b, list[0].a, size);
+    if (list.length < 2) return;
+    var every = +(el.getAttribute('data-every') || 8000), paused = false, visible = true;
+    el.addEventListener('mouseenter', function () { paused = true; });
+    el.addEventListener('mouseleave', function () { paused = false; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(el);
+    function preload(k) { var it = list[k % list.length].a; if (it.img) { var im = new Image(); im.src = photo(it.img); } }
+    preload(1);
+    setInterval(function () {
+      if (paused || !visible || document.hidden) return;
+      i = (i + 1) % list.length;
+      var old = el.firstElementChild, tmp = document.createElement('div');
+      tmp.innerHTML = card(list[i].b, list[i].a, size);
+      var nu = tmp.firstElementChild; nu.classList.add('xp-in');
+      el.appendChild(nu);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { nu.classList.remove('xp-in'); if (old) old.classList.add('xp-out'); }); });
+      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 700);
+      preload(i + 1);
+    }, every);
   }
   function run(root) {
     if (!document.getElementById('xp-css')) { var s = document.createElement('style'); s.id = 'xp-css'; s.textContent = CSS; document.head.appendChild(s); }
