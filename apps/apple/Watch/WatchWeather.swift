@@ -84,7 +84,7 @@ enum WxLoader {
            let fs = j["features"] as? [[String: Any]] {
             w.alerts = fs.compactMap { ($0["properties"] as? [String: Any])?["event"] as? String }
         }
-        if let j = await json(String(format: "%@/api/nowcast?lat=%.2f&lon=%.2f", web, lat, lon)) as? [String: Any], j["error"] == nil,
+        if let j = await json(String(format: "%@/api/nowcast?lat=%.2f&lon=%.2f", web, (lat * 20).rounded() / 20, (lon * 20).rounded() / 20)) as? [String: Any], j["error"] == nil,
            (j["raining"] as? Bool == true) || j["startsIn"] is NSNumber {
             w.rainText = j["text"] as? String
         }

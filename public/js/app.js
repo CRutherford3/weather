@@ -528,7 +528,11 @@ async function boot() {
   fillAds(document);
   window.addEventListener('plan', () => { ['#fcAd1', '#fcAd2', '#fcAd3'].forEach((id) => { $(id).innerHTML = adSlot('banner'); }); $('#fcAd4').innerHTML = adSlot('tall'); $('#radarAd').innerHTML = adSlot('box'); fillAds(document); Map.applyLayers(); if (state.M) { hailHistory($('#fcHail')); marineCard($('#fcMarine')); } });
   route();
-  if (state.loc) { $('#locName').textContent = state.loc.name; updateFavBtn(); refresh(); }
+  const qp = new URLSearchParams(location.search), qlat = parseFloat(qp.get('lat')), qlon = parseFloat(qp.get('lon'));
+  if (isFinite(qlat) && isFinite(qlon) && Math.abs(qlat) <= 90 && Math.abs(qlon) <= 180) {
+    setLocation({ lat: qlat, lon: qlon, name: (qp.get('name') || 'Selected place').slice(0, 60) });
+    history.replaceState(null, '', location.pathname + location.hash);
+  } else if (state.loc) { $('#locName').textContent = state.loc.name; updateFavBtn(); refresh(); }
   else { setLocation(DEFAULT_LOC, { fly: false, auto: true }); geolocate(true); }
   setInterval(refresh, 10 * 60e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.M && Date.now() - (state.lastRefresh || 0) > 5 * 60e3) refresh(); });

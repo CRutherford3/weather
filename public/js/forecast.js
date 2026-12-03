@@ -243,7 +243,7 @@ export async function radarNowcast(root, loc) {
   const el = root?.querySelector('.nc-radar');
   if (!el || !loc || loc.lat < 20 || loc.lat > 55 || loc.lon < -130 || loc.lon > -60) return;
   try {
-    const r = await fetch(`/api/nowcast?lat=${(+loc.lat).toFixed(2)}&lon=${(+loc.lon).toFixed(2)}`).then((x) => x.json());
+    const r = await fetch(`/api/nowcast?lat=${(Math.round(loc.lat * 20) / 20).toFixed(2)}&lon=${(Math.round(loc.lon * 20) / 20).toFixed(2)}`).then((x) => x.json());
     if (!r || r.error || (!r.raining && r.startsIn == null)) return;
     el.innerHTML = `<b>Radar:</b> ${esc(r.text)}${r.motion?.ok && r.motion.mph >= 5 ? ` <small>· storms moving ${compass(r.motion.toward)} at ${r.motion.mph} mph</small>` : ''}`;
     el.hidden = false;

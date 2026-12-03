@@ -115,7 +115,7 @@ enum AlertMonitor {
         guard !AlertPrefs.isQuiet() else { return }
         var last = (d.dictionary(forKey: "hailSent") as? [String: Double]) ?? [:]
         for p in all {
-            guard let j = await getJSON(String(format: "%@/api/hail?lat=%.2f&lon=%.2f&km=16", AppConfig.webBase.absoluteString, p.lat, p.lon)),
+            guard let j = await getJSON(String(format: "%@/api/hail?lat=%.1f&lon=%.1f&km=20", AppConfig.webBase.absoluteString, p.lat, p.lon)),
                   let inches = (j["inches"] as? NSNumber)?.doubleValue, inches >= 1 else { continue }
             let k = String(format: "%.2f,%.2f", p.lat, p.lon), now = Date().timeIntervalSince1970
             if let t = last[k], now - t < 3600 { continue }
@@ -174,7 +174,7 @@ enum AlertMonitor {
         let level = AlertPrefs.rainLevel
         guard level != .off, !AlertPrefs.isQuiet() else { return }
         // Radar first (US): storm motion gives the arrival time to within a few minutes
-        if let j = await getJSON(String(format: "%@/api/nowcast?lat=%.2f&lon=%.2f", AppConfig.webBase.absoluteString, p.lat, p.lon)), j["error"] == nil {
+        if let j = await getJSON(String(format: "%@/api/nowcast?lat=%.2f&lon=%.2f", AppConfig.webBase.absoluteString, (p.lat * 20).rounded() / 20, (p.lon * 20).rounded() / 20)), j["error"] == nil {
             let raining = j["raining"] as? Bool ?? false, starts = (j["startsIn"] as? NSNumber)?.intValue
             let warned = d.bool(forKey: "rainWarned")
             if !raining, let starts, starts <= 45, !warned {

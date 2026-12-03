@@ -16,7 +16,7 @@ enum RainActivity {
             if let current { await current.end(nil, dismissalPolicy: .immediate) }
             return
         }
-        guard let url = URL(string: String(format: "%@/api/nowcast?lat=%.2f&lon=%.2f", AppConfig.webBase.absoluteString, p.lat, p.lon)),
+        guard let url = URL(string: String(format: "%@/api/nowcast?lat=%.2f&lon=%.2f", AppConfig.webBase.absoluteString, (p.lat * 20).rounded() / 20, (p.lon * 20).rounded() / 20)),
               let data = try? await URLSession.shared.data(from: url).0,
               let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any], j["error"] == nil else { return }
         let raining = j["raining"] as? Bool ?? false

@@ -60,7 +60,7 @@ export async function check() {
       const wasRaining = store.get('notifyRain', false);
       let now = null, soon = null;
       try {
-        const r = await getData(`/api/nowcast?lat=${(+here.lat).toFixed(2)}&lon=${(+here.lon).toFixed(2)}`, { cache: 2 * 60e3, noProxy: true });
+        const r = await getData(`/api/nowcast?lat=${(Math.round(here.lat * 20) / 20).toFixed(2)}&lon=${(Math.round(here.lon * 20) / 20).toFixed(2)}`, { cache: 2 * 60e3, noProxy: true });
         if (r && !r.error) { now = r.raining; soon = r.startsIn; if (!now && soon != null && soon <= 30 && !wasRaining) { show(`Rain starting soon · ${here.name || 'your location'}`, r.text + '.', 'rain'); store.set('notifyRain', true); } }
       } catch { /* outside the US or radar unavailable */ }
       if (now == null) {
@@ -76,7 +76,7 @@ export async function check() {
   const hailSeen = store.get('notifyHail', {});
   for (const p of places.slice(0, 10)) {
     try {
-      const r = await getData(`/api/hail?lat=${(+p.lat).toFixed(2)}&lon=${(+p.lon).toFixed(2)}&km=16`, { cache: 2 * 60e3, noProxy: true });
+      const r = await getData(`/api/hail?lat=${(+p.lat).toFixed(1)}&lon=${(+p.lon).toFixed(1)}&km=20`, { cache: 2 * 60e3, noProxy: true });
       const key = `${(+p.lat).toFixed(2)},${(+p.lon).toFixed(2)}`;
       if (r?.inches >= 1 && (!hailSeen[key] || Date.now() - hailSeen[key] > 3600e3)) {
         hailSeen[key] = Date.now();
