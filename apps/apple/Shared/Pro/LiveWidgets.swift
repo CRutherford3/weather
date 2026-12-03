@@ -115,22 +115,34 @@ enum LiveData {
         }
     }
 
-    /// Every NEXRAD (WSR-88D) radar, from the NWS. Loaded once per launch.
+    /// Every NEXRAD (WSR-88D) radar plus the 45 FAA airport radars (TDWR), from the NWS. Loaded once per launch.
     private static var sitesCache: [RadarService.Site]?
     static func radarSites() async -> [RadarService.Site] {
         if let c = sitesCache { return c }
-        guard let j = await json("https://api.weather.gov/radar/stations?stationType=WSR-88D") as? [String: Any],
-              let fs = j["features"] as? [[String: Any]] else { return [] }
-        let list: [RadarService.Site] = fs.compactMap { f in
-            guard let p = f["properties"] as? [String: Any], let g = f["geometry"] as? [String: Any],
-                  let c = g["coordinates"] as? [Any], c.count >= 2, let lo = num(c[0]), let la = num(c[1]) else { return nil }
-            return RadarService.Site(id: str(p["id"]), name: str(p["name"]), lat: la, lon: lo)
+        func load(_ type: String) async -> [RadarService.Site] {
+            guard let j = await json("https://api.weather.gov/radar/stations?stationType=\(type)") as? [String: Any],
+                  let fs = j["features"] as? [[String: Any]] else { return [] }
+            return fs.compactMap { f in
+                guard let p = f["properties"] as? [String: Any], let g = f["geometry"] as? [String: Any],
+                      let c = g["coordinates"] as? [Any], c.count >= 2, let lo = num(c[0]), let la = num(c[1]) else { return nil }
+                var s = RadarService.Site(id: str(p["id"]), name: str(p["name"]), lat: la, lon: lo)
+                s.tdwr = type == "TDWR"
+                return s
+            }
         }
+        async let n = load("WSR-88D")
+        async let t = load("TDWR")
+        let nexrad = await n
+        guard !nexrad.isEmpty else { return [] }
+        let codes = Set(nexrad.map(\.code))
+        let list = nexrad + (await t).filter { !codes.contains($0.code) }
         sitesCache = list
         return list
     }
+    /// NEXRAD only (for cards that need dual-pol or tilts).
+    static func nexradSites() async -> [RadarService.Site] { await radarSites().filter { !$0.tdwr } }
     static func nearestSite(_ p: Place) async -> RadarService.Site? {
-        await radarSites().min { a, b in
+        await nexradSites().min { a, b in
             let da = pow(a.lat - p.lat, 2) + pow((a.lon - p.lon) * cos(p.lat * .pi / 180), 2)
             let db = pow(b.lat - p.lat, 2) + pow((b.lon - p.lon) * cos(p.lat * .pi / 180), 2)
             return da < db

@@ -431,6 +431,10 @@ private struct RadarsTab: View {
                 Image("RadomeTower").resizable().scaledToFit().frame(width: 22, height: 22)
                     .padding(9).background(Color.white.opacity(0.9), in: Circle()).foregroundStyle(.black)
                 Text(s.id).font(.title3)
+                if s.tdwr {
+                    Text("AIRPORT").font(.system(size: 10, weight: .bold)).foregroundStyle(.black)
+                        .padding(.horizontal, 5).padding(.vertical, 1).background(Color.yellow, in: RoundedRectangle(cornerRadius: 5))
+                }
                 Spacer(minLength: 8)
                 Text(s.name).foregroundStyle(.secondary).lineLimit(1)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)

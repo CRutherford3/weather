@@ -602,7 +602,7 @@ struct DopplerWidget: View {
     /// Radars sorted by distance from the selected place, for the picker.
     private func loadSites() async {
         guard sites.isEmpty else { return }
-        let all = await LiveData.radarSites()
+        let all = await LiveData.nexradSites()
         let k = cos(place.lat * .pi / 180)
         sites = all.sorted { pow($0.lat - place.lat, 2) + pow(($0.lon - place.lon) * k, 2) < pow($1.lat - place.lat, 2) + pow(($1.lon - place.lon) * k, 2) }
     }

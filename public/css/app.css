@@ -741,3 +741,4 @@ body.split .crosshair { top: 25%; }
 
 /* photo cross-promo cards inside ad slots */
 .ad .xpromo-slot { display: block; justify-self: stretch; align-self: stretch; width: 100%; } .ad .xp-ad { border-radius: 14px; height: 100%; } .ad-box .xp-ad { min-height: 250px; } .ad-banner .xp-ad { min-height: 150px; }
+.tdwr-tag { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #1a1204; background: #fbbf24; border-radius: 6px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px; }

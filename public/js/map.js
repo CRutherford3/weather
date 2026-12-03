@@ -3,7 +3,7 @@
 // SPC outlook, mesoscale discussions, storm reports, hurricanes, drought, earthquakes, wildfires, ISS.
 import { alertColor, DBZ_LEGEND } from './config.js';
 import { store, getData, $, $$, esc, U, fmtT, fmtW, compass, toast, tempColor, wx, icon, localTime, aqiInfo, openSheet, closeSheet } from './util.js';
-import { feeds, gridPoints, quickPoint, aqGrid, radarSites, nearestSite, siteScans } from './api.js';
+import { feeds, gridPoints, quickPoint, aqGrid, radarSites, nearestSite, siteScans, tdwrCodes } from './api.js';
 import { KEYS } from './config.js';
 import { buoys as buoyList, buoyNames } from './marine.js';
 import { canLayer, tierOf, badge, gate } from './plan.js';
@@ -331,7 +331,10 @@ async function buildRadar() {
   if (S.radarSrc === 'site' && !(S.layers.sites && canLayer('sites'))) S.radarSrc = 'us'; // Doppler layer off: back to Hi-Def
   if (S.radarSrc === 'site') {
     if (!S.site) { const c = map.getCenter(); S.site = nearestSite(await radarSites(), c.lat, c.lng)?.code || 'MLB'; save(); }
-    const ridge = S.siteFam === 'srv' ? 'N0S' : S.siteFam === 'ref' && !S.tilt ? 'N0B' : null; // IEM tiles for the lowest scan
+    const tdwr = tdwrCodes.has(S.site);
+    if (tdwr && !TDWR_PRODUCTS.includes(S.siteFam)) { S.siteFam = 'ref'; S.tilt = 0; }
+    // IEM tiles for the lowest scan. Airport radars (TDWR) have reflectivity (TZL) and velocity (TV0) only.
+    const ridge = tdwr ? (S.siteFam === 'ref' ? 'TZL' : 'TV0') : S.siteFam === 'srv' ? 'N0S' : S.siteFam === 'ref' && !S.tilt ? 'N0B' : null;
     if (ridge) {
       let scans = [];
       try { scans = (await siteScans(S.site, ridge)).slice(-12); } catch { /* fall back to latest */ }
@@ -344,7 +347,7 @@ async function buildRadar() {
         const j = await getData(`/api/radar?site=${S.site}&family=${S.siteFam}&tilt=${S.tilt}&lat=${st.lat.toFixed(3)}&lon=${st.lon.toFixed(3)}`, { cache: 60e3 });
         const [w, s, e, n] = j.bounds || [];
         for (const f of j.frames || []) frames.push({ t: f.t, image: f.url, coords: [[w, n], [e, n], [e, s], [w, s]] });
-        if (!frames.length) toast(`${SITE_PRODUCTS[S.siteFam]?.[0] || 'That product'} isn't available from K${S.site} right now`);
+        if (!frames.length) toast(`${SITE_PRODUCTS[S.siteFam]?.[0] || 'That product'} isn't available from ${siteId(S.site)} right now`);
       }
     }
   } else if (S.radarSrc === 'us') {
@@ -543,6 +546,10 @@ export const SITE_PRODUCTS = {
   zdr: ['Differential Reflectivity', true], hhc: ['Precipitation Type', true], vil: ['VIL (hail potential)', false], eet: ['Echo Tops', false],
 };
 const TILTS = ['0.5°', '0.9°', '1.3°', '1.8°'];
+// Airport radars (FAA TDWR): sharper and faster near major airports, reflectivity and velocity only
+const TDWR_PRODUCTS = ['ref', 'vel'];
+const siteId = (code) => (tdwrCodes.has(code) ? 'T' : 'K') + (code || '');
+const prodsFor = (code) => Object.entries(SITE_PRODUCTS).filter(([k]) => !tdwrCodes.has(code) || TDWR_PRODUCTS.includes(k));
 const LEGENDS = {
   vel: 'linear-gradient(90deg,#023a02,#00c000,#9ff59f,#8a8a8a,#f5b8b8,#e01f1f,#4d0000)',
   srv: 'linear-gradient(90deg,#023a02,#00c000,#9ff59f,#8a8a8a,#f5b8b8,#e01f1f,#4d0000)',
@@ -555,7 +562,8 @@ const LEGENDS = {
 export async function useSite(code, prod, tilt) {
   S.site = code;
   if (prod) { S.siteFam = prod === 'N0B' ? 'ref' : prod === 'N0S' ? 'srv' : prod; S.siteProd = S.siteFam === 'srv' ? 'N0S' : 'N0B'; }
-  if (tilt != null) S.tilt = SITE_PRODUCTS[S.siteFam]?.[1] ? +tilt : 0;
+  if (tdwrCodes.has(code) && !TDWR_PRODUCTS.includes(S.siteFam)) S.siteFam = 'ref';
+  if (tilt != null) S.tilt = SITE_PRODUCTS[S.siteFam]?.[1] && !tdwrCodes.has(code) ? +tilt : 0;
   S.radarSrc = 'site'; S.layers.radar = true; save();
   refresh('radar'); updateDock(); if (active.sites) refresh('sites');
 }
@@ -577,21 +585,22 @@ function radomeImages() {
   };
   draw('radome', '#a78bfa', 'rgba(11,16,32,.9)', '#f5f3ff');
   draw('radome-on', '#ffffff', '#8b5cf6', '#ffffff');
+  draw('radome-tdwr', '#fbbf24', 'rgba(11,16,32,.9)', '#fef3c7');
 }
 ADD.sites = async () => {
   const list = await radarSites();
-  const fc = { type: 'FeatureCollection', features: list.map((x) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: { id: x.id, code: x.code, name: x.name, on: S.radarSrc === 'site' && S.site === x.code ? 1 : 0 } })) };
+  const fc = { type: 'FeatureCollection', features: list.map((x) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: { id: x.id, code: x.code, name: x.name, tdwr: x.tdwr ? 1 : 0, on: S.radarSrc === 'site' && S.site === x.code ? 1 : 0 } })) };
   radomeImages();
   return geo('sites', fc, [
-    { type: 'symbol', top: true, layout: { 'icon-image': ['case', ['==', ['get', 'on'], 1], 'radome-on', 'radome'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 7, 0.85, 10, 1], 'icon-allow-overlap': true } },
+    { type: 'symbol', top: true, layout: { 'icon-image': ['case', ['==', ['get', 'on'], 1], 'radome-on', ['==', ['get', 'tdwr'], 1], 'radome-tdwr', 'radome'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 3, 0.6, 7, 0.85, 10, 1], 'icon-allow-overlap': true } },
     { type: 'symbol', top: true, minzoom: 6, layout: { 'text-field': ['get', 'id'], 'text-size': 11, 'text-offset': [0, 1.7], 'text-font': ['Noto Sans Bold'], 'text-allow-overlap': false }, paint: { 'text-color': '#e9d5ff', 'text-halo-color': '#0b1020', 'text-halo-width': 1.6 } },
   ], (f, ll) => {
     const p = f.properties, cur = S.radarSrc === 'site' && S.site === p.code;
-    const tilted = SITE_PRODUCTS[S.siteFam]?.[1];
-    const pop = popup(f.geometry.coordinates, `<div class="qp"><div class="qp-name">${esc(p.id)} · ${esc(p.name)}</div><div class="qp-row">${cur ? 'Showing this radar now' : 'NEXRAD Doppler radar'}</div>
-      <div class="qp-prods">${Object.entries(SITE_PRODUCTS).map(([k, [t]]) => `<button class="btn small${cur && S.siteFam === k ? '' : ' ghost'}" data-sp="${k}">${t.replace(/ \(.*\)/, '')}</button>`).join('')}</div>
-      <div class="qp-row muted small">Tilt (beam angle)</div>
-      <div class="seg small qp-tilt">${TILTS.map((t, i) => `<button data-tilt="${i}" class="${cur && S.tilt === i && tilted ? 'on' : ''}"${tilted || !cur ? '' : ' disabled'}>${t}</button>`).join('')}</div>
+    const tdwr = !!p.tdwr, tilted = SITE_PRODUCTS[S.siteFam]?.[1] && !tdwr;
+    const pop = popup(f.geometry.coordinates, `<div class="qp"><div class="qp-name">${esc(p.id)} · ${esc(p.name)}</div><div class="qp-row">${cur ? 'Showing this radar now' : tdwr ? 'Airport radar (TDWR): sharper and faster nearby' : 'NEXRAD Doppler radar'}</div>
+      <div class="qp-prods">${prodsFor(p.code).map(([k, [t]]) => `<button class="btn small${cur && S.siteFam === k ? '' : ' ghost'}" data-sp="${k}">${t.replace(/ \(.*\)/, '')}</button>`).join('')}</div>
+      ${tdwr ? '' : `<div class="qp-row muted small">Tilt (beam angle)</div>
+      <div class="seg small qp-tilt">${TILTS.map((t, i) => `<button data-tilt="${i}" class="${cur && S.tilt === i && tilted ? 'on' : ''}"${tilted || !cur ? '' : ' disabled'}>${t}</button>`).join('')}</div>`}
       ${cur ? '<div class="qp-btns"><button class="btn small ghost" data-sp="mosaic">Back to US mosaic</button></div>' : ''}</div>`);
     setTimeout(() => {
       const el = pop.getElement();
@@ -1057,7 +1066,7 @@ function buildDock() {
 function updateDock() {
   const on = S.layers.radar;
   const sp = SITE_PRODUCTS[S.siteFam] || SITE_PRODUCTS.ref;
-  $('#srcName').textContent = on ? (S.radarSrc === 'us' ? (S.radarMode === 'history' ? 'Past 48 Hours' : S.radarMode === 'future' ? 'Future Radar' : S.hiDef ? 'Hi-Def Radar' : 'Standard Radar') : S.radarSrc === 'site' ? `K${S.site || ''} ${sp[0].replace(/ \(.*\)/, '')}${sp[1] ? ` ${TILTS[S.tilt]}` : ''}` : 'Global Radar') : 'Radar Off';
+  $('#srcName').textContent = on ? (S.radarSrc === 'us' ? (S.radarMode === 'history' ? 'Past 48 Hours' : S.radarMode === 'future' ? 'Future Radar' : S.hiDef ? 'Hi-Def Radar' : 'Standard Radar') : S.radarSrc === 'site' ? `${siteId(S.site)} ${sp[0].replace(/ \(.*\)/, '')}${sp[1] && !tdwrCodes.has(S.site) ? ` ${TILTS[S.tilt]}` : ''}` : 'Global Radar') : 'Radar Off';
   $('#legendBar').classList.remove('vel');
   $('#legendBar').style.background = on && S.radarSrc === 'site' && LEGENDS[S.siteFam] ? LEGENDS[S.siteFam] : `linear-gradient(90deg,${DBZ_LEGEND.join(',')})`;
   $('#legendBar').style.opacity = on ? 1 : 0.25;
@@ -1253,7 +1262,7 @@ async function radarsPane(p, q = '') {
   const c = map.getCenter();
   const miles = (s) => Math.round(Math.hypot(s.lat - c.lat, (s.lon - c.lng) * Math.cos(c.lat * Math.PI / 180)) * 69);
   const state = (s) => states[s.id] || 'Outside the US';
-  const row = (s) => `<button class="srow${cur === s.code ? ' on' : ''}" data-site="${s.code}">${RADOME_SVG}<span><b>${s.id}</b><small>${esc(s.name)} · ${miles(s)} mi</small></span>${locked ? '<span class="llock">🔒</span>' : '<i>✓</i>'}</button>`;
+  const row = (s) => `<button class="srow${cur === s.code ? ' on' : ''}" data-site="${s.code}">${RADOME_SVG}<span><b>${s.id}${s.tdwr ? ' <em class="tdwr-tag">Airport</em>' : ''}</b><small>${esc(s.name)} · ${miles(s)} mi</small></span>${locked ? '<span class="llock">🔒</span>' : '<i>✓</i>'}</button>`;
   const draw = (term) => {
     const t = term.trim().toLowerCase();
     const match = t ? list.filter((s) => `${s.id} ${s.name} ${state(s)}`.toLowerCase().includes(t)) : list;
@@ -1278,7 +1287,8 @@ async function radarsPane(p, q = '') {
   // Product and tilt for the current (or nearest) site
   const nearestThen = async (fam, tilt) => {
     S.layers.sites = true;
-    const code = S.radarSrc === 'site' && S.site ? S.site : nearestSite(list, c.lat, c.lng)?.code || 'MLB';
+    const pool = TDWR_PRODUCTS.includes(fam) && !tilt ? list : list.filter((x) => !x.tdwr);
+    const code = S.radarSrc === 'site' && S.site && (!tdwrCodes.has(S.site) || pool.some((x) => x.code === S.site)) ? S.site : nearestSite(pool, c.lat, c.lng)?.code || 'MLB';
     await useSite(code, fam, tilt);
     if (!active.sites) applyLayers();
     radarsPane(p, $('#rq', p)?.value || '');

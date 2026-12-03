@@ -1,6 +1,6 @@
 // Customizable dashboard: widgets can be added, removed, resized and dragged into any order. Saved per browser.
 import { store, esc, $, $$, toast, getData } from './util.js';
-import { radarSites, nearestSite, siteScans } from './api.js';
+import { nexradSites as radarSites, nearestSite, siteScans } from './api.js';
 import * as F from './forecast.js';
 import { TILES } from './config.js';
 import { adSlot, fillAds, has, plan as curPlan, PAGE_LIMIT, openPricing } from './plan.js';

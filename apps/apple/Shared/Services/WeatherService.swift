@@ -139,15 +139,18 @@ enum RadarService {
         /// "N0B" / "N0S" (older saved values) or a SiteProduct raw value.
         var product = "ref"
         var tilt = 0
+        /// FAA airport radar (TDWR): reflectivity and velocity only, no tilts
+        var tdwr = false
         var code: String { String(id.dropFirst()) }   // IEM and NOAA's archive use MLB
         var kind: SiteProduct { product == "N0B" ? .ref : product == "N0S" ? .srv : SiteProduct(rawValue: product) ?? .ref }
-        var productName: String { kind.title + (kind.hasTilts ? " " + SiteProduct.tiltNames[min(3, max(0, tilt))] : "") }
+        var productName: String { tdwr ? (kind == .ref ? SiteProduct.ref.title : SiteProduct.vel.title) : kind.title + (kind.hasTilts ? " " + SiteProduct.tiltNames[min(3, max(0, tilt))] : "") }
         static func == (a: Site, b: Site) -> Bool { a.id == b.id && a.kind == b.kind && a.tilt == b.tilt }
     }
 
     /// The last hour of scans from one radar.
     static func siteFrames(_ s: Site) async -> [Frame] {
         let k = s.kind
+        if s.tdwr { return await ridgeFrames(s, k == .ref ? "TZL" : "TV0") }   // airport radar
         if k == .ref && s.tilt == 0 { return await ridgeFrames(s, "N0B") }
         if k == .srv { return await ridgeFrames(s, "N0S") }
         if k == .ntp { return await ridgeFrames(s, "NTP") }
