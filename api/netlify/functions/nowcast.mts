@@ -35,6 +35,11 @@ export default async (req: Request) => {
     const half = 150; // ~165 km each way
     const a = crop(ga, lat, lon, half), b = crop(gb, lat, lon, half);
     const mv = motion(a, b);
+    if (q.get("debug")) {
+      let mx = -999, mi = 0, wet = 0; b.vals.forEach((v: number, i: number) => { if (v > mx) { mx = v; mi = i; } if (v >= 20) wet++; });
+      const n = b.n, dy = Math.floor(mi / n) - half, dx = (mi % n) - half;
+      return json({ ka, kb, maxDbz: mx, wetCells: wet, maxAt: { lat: +(lat - dy * gb.dj).toFixed(3), lon: +(lon + dx * gb.di).toFixed(3) }, mv, grid: { ni: gb.ni, nj: gb.nj, la1: gb.la1, lo1: gb.lo1, di: gb.di } }, 30);
+    }
     const steps = nowcastSteps(b, mv.ok ? mv : { dx: 0, dy: 0 }, mins);
     const sum = summarize(steps);
     const kmh = Math.round((Math.hypot(mv.dx, mv.dy) * b.cellKm) / mins * 60);

@@ -254,6 +254,7 @@ function renderAll() {
   $('#fcHero').innerHTML = F.heroHTML(M, loc);
   $('#fcAlerts').innerHTML = F.alertsHTML(M);
   $('#fcNowcast').innerHTML = F.nowcastHTML(M);
+  F.radarNowcast($('#fcNowcast'), loc);
   $('#fcDetails').innerHTML = F.detailsHTML(M);
   $('#fcHourly').innerHTML = F.hourlyHTML(M, 72);
   $('#hrSrc').textContent = M.hours[0]?.src === 'NWS' ? 'Official NWS hourly forecast' : 'Model forecast';

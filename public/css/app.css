@@ -743,3 +743,4 @@ body.split .crosshair { top: 25%; }
 .ad .xpromo-slot { display: block; justify-self: stretch; align-self: stretch; width: 100%; } .ad .xp-ad { border-radius: 14px; height: 100%; } .ad-box .xp-ad { min-height: 250px; } .ad-banner .xp-ad { min-height: 150px; }
 .tdwr-tag { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #1a1204; background: #fbbf24; border-radius: 6px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px; }
 .hs-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 4px 0 6px; font-size: 12px; } .hs-legend span { display: inline-flex; align-items: center; gap: 4px; } .hs-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.nc-radar { margin: -2px 0 8px; font-size: 13.5px; padding: 6px 10px; border-radius: 10px; background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.3); } .nc-radar small { color: var(--muted); }

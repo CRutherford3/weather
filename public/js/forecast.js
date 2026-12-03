@@ -116,7 +116,7 @@ export function nowcastHTML(M) {
   let msg = 'No precipitation expected in the next 3 hours';
   if (wetNow) msg = lastWet > 0 ? `Precipitation ending in about ${lastWet * 15} min` : 'Precipitation continuing for the next few hours';
   else if (firstWet > 0) msg = `Precipitation starting in about ${firstWet * 15} min`;
-  return `<div class="nc-msg">${msg}</div><div class="nc-bars">${n.map((x) => `<div title="${clockLabel(x.time)}: ${fmtP(x.mm)}"><i style="height:${clamp(x.mm / max * 100, x.mm > 0 ? 6 : 2, 100)}%"></i></div>`).join('')}</div>
+  return `<div class="nc-msg">${msg}</div><div class="nc-radar" hidden></div><div class="nc-bars">${n.map((x) => `<div title="${clockLabel(x.time)}: ${fmtP(x.mm)}"><i style="height:${clamp(x.mm / max * 100, x.mm > 0 ? 6 : 2, 100)}%"></i></div>`).join('')}</div>
   <div class="nc-axis"><span>Now</span><span>+1h</span><span>+2h</span><span>+3h</span></div>`;
 }
 
@@ -236,4 +236,16 @@ document.addEventListener('click', (e) => { if (!e.target.closest('[data-model-a
 export function afdHTML(afd) {
   if (!afd) return '<div class="empty">Forecast discussion unavailable (US only).</div>';
   return `<div class="muted small">Issued ${new Date(afd.issued).toLocaleString()}</div><pre class="afd">${esc(afd.text)}</pre>`;
+}
+
+// Radar-based next hour (storm motion), shown above the forecast bars when there's something to say. US only.
+export async function radarNowcast(root, loc) {
+  const el = root?.querySelector('.nc-radar');
+  if (!el || !loc || loc.lat < 20 || loc.lat > 55 || loc.lon < -130 || loc.lon > -60) return;
+  try {
+    const r = await fetch(`/api/nowcast?lat=${(+loc.lat).toFixed(2)}&lon=${(+loc.lon).toFixed(2)}`).then((x) => x.json());
+    if (!r || r.error || (!r.raining && r.startsIn == null)) return;
+    el.innerHTML = `<b>Radar:</b> ${esc(r.text)}${r.motion?.ok && r.motion.mph >= 5 ? ` <small>· storms moving ${compass(r.motion.toward)} at ${r.motion.mph} mph</small>` : ''}`;
+    el.hidden = false;
+  } catch { /* ignore */ }
 }
