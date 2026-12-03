@@ -78,7 +78,7 @@ export const LAYER_GROUPS = [
   ]],
   ['Severe Weather', [
     ['alerts', 'Warnings & Watches'], ['spc', 'SPC Severe Outlook'], ['mcd', 'Mesoscale Discussions'], ['lsr', 'Storm Reports (Hail, Wind, Tornado)'],
-    ['hail', 'Hail Map', 'hailOpts'],
+    ['hail', 'Hail Map', 'hailOpts'], ['hailsize', 'Hail Size (radar estimate)', 'hailsizeOpts'],
   ]],
   ['Conditions', [
     ['fronts', 'Fronts & Pressure'], ['winds', 'Winds (animated)'], ['temps', 'Temperatures'], ['road', 'Road Weather (estimated)'], ['aqi', 'Air Quality'],
@@ -733,6 +733,27 @@ ADD.hail = async () => {
   ], (f, ll) => { const p = f.properties; popup(ll, `<b>Hail ${esc(p.m)} in</b> ${hailName(p.m)}<br>${esc(p.city)}, ${esc(p.st || p.state || '')}<br><small>${p.valid ? new Date(String(p.valid).endsWith('Z') ? p.valid : p.valid + 'Z').toLocaleString() : ''} · ${esc(p.source || '')}</small><p>${esc(p.remark || '')}</p>`); }));
   return { remove: () => hs.forEach((h) => h.remove()) };
 };
+// ================= Hail size from radar (MRMS MESH, largest in the last hour) =================
+export const HAIL_SIZE_STEPS = [[0.5, '#7dd3fc'], [0.75, '#22c55e'], [1, '#facc15'], [1.25, '#f59e0b'], [1.5, '#f97316'], [1.75, '#ef4444'], [2, '#dc2626'], [2.5, '#be123c'], [3, '#d946ef'], [4, '#a855f7']];
+ADD.hailsize = async () => {
+  const j = await getData('/api/hail', { cache: 120e3, noProxy: true });
+  if (!j?.url || !j.bounds) throw new Error(j?.error || 'Hail data unavailable');
+  if (!styleReady) return { remove() {} };
+  const [w, s, e, n] = j.bounds;
+  map.addSource('hailsize', { type: 'image', url: j.url, coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+  map.addLayer({ id: 'hailsize', type: 'raster', source: 'hailsize', paint: { 'raster-opacity': 0.85, 'raster-resampling': 'nearest' } }, beforeId());
+  const ago = Math.round((Date.now() - j.time) / 60e3);
+  if (ago > 20) toast(`Hail estimate is ${ago} minutes old`);
+  const onClick = async (e2) => {
+    if (!map.getLayer('hailsize')) return;
+    try {
+      const r = await getData(`/api/hail?lat=${e2.lngLat.lat.toFixed(3)}&lon=${e2.lngLat.lng.toFixed(3)}&km=5`, { cache: 60e3, noProxy: true });
+      if (r?.inches >= 0.5) popup(e2.lngLat, `<b>Hail up to about ${r.inches.toFixed(2)} in</b> ${hailName(r.inches)}<br><small>Radar estimate (MRMS MESH), largest in the last hour within 3 miles</small>`);
+    } catch { /* ignore */ }
+  };
+  map.on('click', onClick);
+  return { remove: () => { map.off('click', onClick); if (map.getLayer('hailsize')) map.removeLayer('hailsize'); if (map.getSource('hailsize')) map.removeSource('hailsize'); } };
+};
 export const hailName = (i) => (i >= 4 ? '(softball)' : i >= 2.75 ? '(baseball)' : i >= 2.5 ? '(tennis ball)' : i >= 1.75 ? '(golf ball)' : i >= 1.5 ? '(ping pong ball)' : i >= 1.25 ? '(half dollar)' : i >= 1 ? '(quarter)' : i >= 0.88 ? '(nickel)' : '(pea to penny)');
 
 // ================= Traffic (TomTom flow + incidents, key required) =================
@@ -1103,6 +1124,7 @@ const OPTS = {
   satOpts: () => `<div class="seg" data-o="sat">${[['ir', 'Infrared'], ['vis', 'Visible'], ['wv', 'Water vapor'], ['geocolor', 'True color']].map(([v, t]) => `<button data-v="${v}" class="${S.sat === v ? 'on' : ''}">${t}</button>`).join('')}</div><small class="muted">True color runs about 90 minutes behind real time.</small>`,
   surgeOpts: () => `<div class="seg" data-o="surgeCat">${['1', '2', '3', '4', '5'].map((v) => `<button data-v="${v}" class="${S.surgeCat === v ? 'on' : ''}">Cat ${v}</button>`).join('')}</div><small class="muted">Worst-case flooding above ground for a hurricane of that strength (NHC). Not a forecast for any one storm.</small>`,
   snowOpts: () => `<div class="seg" data-o="snowDay">${['1', '2', '3'].map((v) => `<button data-v="${v}" class="${S.snowDay === v ? 'on' : ''}">Day ${v}</button>`).join('')}</div><div class="seg" data-o="snowAmt">${[['4', '4"+ snow'], ['8', '8"+'], ['12', '12"+'], ['ice', '¼" ice']].map(([v, t]) => `<button data-v="${v}" class="${S.snowAmt === v ? 'on' : ''}">${t}</button>`).join('')}</div><small class="muted">WPC chance of reaching that amount.</small>`,
+  hailsizeOpts: () => `<div class="hs-legend">${HAIL_SIZE_STEPS.map(([v, c]) => `<span><i style="background:${c}"></i>${v}"</span>`).join('')}</div><small class="muted">Largest hail the radar estimates fell in the last hour (NOAA MRMS). Tap the map for the size at a spot.</small>`,
   hailOpts: () => `<div class="seg" data-o="hail">${[['24', '24 hours'], ['72', '3 days'], ['168', '7 days']].map(([v, t]) => `<button data-v="${v}" class="${S.hail === v ? 'on' : ''}">${t}</button>`).join('')}</div><small class="muted">Hail reports sized by stone size, plus today's SPC hail risk area.</small>`,
   dopplerOpts: () => {
     const on = S.radarSrc === 'site' && S.layers.radar;
