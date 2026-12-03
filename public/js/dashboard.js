@@ -30,6 +30,7 @@ export const WIDGETS = {
   minimap: { title: 'Live Radar', cat: 'Your Location', size: 'l', kind: 'local' },
   doppler: { title: 'Doppler Radar (Pro)', cat: 'Your Location', size: 'l', kind: 'local' },
   nwsloop: { title: 'Local NWS Radar Loop', cat: 'Your Location', size: 'm', kind: 'local' },
+  mars: { title: 'Mars: Perseverance Rover Photos', cat: 'Space', size: 'l', kind: 'local', link: 'https://science.nasa.gov/mission/mars-2020-perseverance/raw-images/' },
   goes_meso: { title: '1-Minute Satellite (GOES Mesoscale)', cat: 'Satellite Sectors', size: 'l', kind: 'local' },
   site_loop: { title: 'Radar Site Loop (Pro)', cat: 'Radar Loops', size: 'm', kind: 'local' },
   aqi: { title: 'Air Quality', cat: 'Your Location', size: 's', kind: 'local' },
@@ -316,6 +317,7 @@ function render() {
   $$('[data-marine]').forEach((el) => window.dispatchEvent(new CustomEvent('marine-card', { detail: el })));
   $$('[data-hh]').forEach((el) => window.dispatchEvent(new CustomEvent('hail-history', { detail: el })));
   $$('[data-meso]').forEach((sel) => initMeso(sel));
+  $$('[data-mars]').forEach((el) => initMars(el));
   wireAlerts($('#dashGrid'));
 }
 
@@ -348,6 +350,7 @@ function bodyHTML(w, def) {
   if (w.type === 'marine_links') return marineHTML();
   if (w.type === 'doppler') return has('pro') ? `<div class="site-ctl"><select data-dsite="${w.id}"><option>Loading radar sites…</option></select><div class="seg small"><button data-dprod="N0B" data-w="${w.id}" class="${(w.params?.prod || 'N0B') === 'N0B' ? 'on' : ''}">Reflectivity</button><button data-dprod="N0S" data-w="${w.id}" class="${w.params?.prod === 'N0S' ? 'on' : ''}">Velocity</button></div></div><div class="dop-map" data-dop="${w.id}"></div><div class="dop-bar"><button class="w-btn" data-dplay="${w.id}">❚❚</button><span class="dop-time" data-dtime="${w.id}">Loading scans…</span><button class="w-btn" data-dreset="${w.id}" title="Back to the default view">Reset view</button><span class="muted small">Click the map, then scroll to zoom · tap a radar dot to switch</span></div>` : `<div class="locked-card"><p>Your own Doppler radar: pick any of the 159 NEXRAD sites and loop its reflectivity or storm-relative velocity on a live map. Part of DopplerIQ Pro.</p><button class="btn" data-unlock="site">Unlock with Pro</button></div>`;
   if (w.type === 'site_loop') return has('pro') ? siteLoopHTML(w) : `<div class="locked-card"><p>Pick any of the 159 NEXRAD radars and watch its reflectivity or velocity loop. Part of DopplerIQ Pro.</p><button class="btn" data-unlock="site">Unlock with Pro</button></div>`;
+  if (w.type === 'mars') return '<div data-mars><div class="empty">Loading the newest photos from Mars…</div></div>';
   if (w.type === 'goes_meso') return `<div class="site-ctl"><select data-meso="${w.id}"><option>Finding active sectors…</option></select><div class="seg small">${['GEOCOLOR', 'Sandwich', '13'].map((b) => `<button data-mband="${b}" data-w="${w.id}" class="${(w.params?.band || 'GEOCOLOR') === b ? 'on' : ''}">${b === '13' ? 'Infrared' : b === 'GEOCOLOR' ? 'True color' : 'Storm tops'}</button>`).join('')}</div></div><div data-mesoimg="${w.id}"><div class="empty">Loading…</div></div><div class="muted small">NOAA points these sectors at storms, hurricanes and fires and scans them every 30 to 60 seconds. Updates every minute.</div>`;
   if (w.type === 'hailhist') return '<div class="hail-hist" data-hh></div>';
   if (w.type === 'marine') return '<div data-marine></div>';
@@ -599,3 +602,12 @@ document.addEventListener('click', (e) => {
   const w = layout.find((x) => x.id === b.dataset.w); if (!w) return;
   w.params = { ...(w.params || {}), band: b.dataset.mband }; save(); render();
 });
+
+// ---------- Mars: newest Perseverance photos ----------
+async function initMars(el) {
+  try {
+    const j = await fetch('/api/mars').then((r) => r.json());
+    if (!j.photos?.length) throw new Error();
+    el.innerHTML = `<div class="muted small">Sol ${esc(j.sol)} on Mars (a sol is one Martian day). Tap a photo to open it.</div><div class="mars-grid">${j.photos.map((p) => `<a href="${esc(p.large)}" target="_blank" rel="noopener" title="${esc(p.camera)} · sol ${esc(p.sol)}"><img loading="lazy" src="${esc(p.small)}" alt="${esc(p.camera)}"></a>`).join('')}</div><div class="muted small">Raw images from NASA/JPL-Caltech</div>`;
+  } catch { el.innerHTML = '<div class="empty">Mars photos are unavailable right now.</div>'; }
+}
