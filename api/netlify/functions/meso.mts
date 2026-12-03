@@ -20,7 +20,7 @@ export default async () => {
         if (out.some((x) => x.sat === s && x.lat === lat && x.lon === lon)) continue;
         const n = s.slice(1);
         out.push({
-          sat: s, lat, lon, label: label.replace(/\s+/g, " ").trim() || `${lat} ${lon}`, latN: deg(lat), lonE: deg(lon),
+          sat: s, lat, lon, label: label.replace(/&deg;/g, "°").replace(/^\d+°[NS] - \d+°[EW] - /, "").replace(/\s+/g, " ").trim() || `${lat} ${lon}`, latN: deg(lat), lonE: deg(lon),
           img: `https://cdn.star.nesdis.noaa.gov/GOES${n}/ABI/MESO/${lat}-${lon}/GEOCOLOR/1000x1000.jpg`,
           page: `https://www.star.nesdis.noaa.gov/GOES/meso.php?sat=${s}&lat=${lat}&lon=${lon}`,
         });
