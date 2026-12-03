@@ -20,13 +20,18 @@ targets:
     supportedDestinations: [iOS, macOS]
     sources:
       - path: Shared
+      - path: Widget/RainActivityAttributes.swift   # Live Activity data, shared with the widget extension
     dependencies:
       - target: DopplerIQWidget   # Home Screen / desktop widgets, embedded in the app
+      # Apple Watch app: once DopplerIQWatch builds on its own, uncomment these two lines so it ships inside the iPhone app.
+      # - target: DopplerIQWatch
+      #   platformFilter: ios
     # Extra Info.plist keys (merged with the generated ones): background refresh for weather alerts
     info:
       path: Support/Info.plist
       properties:
         UIBackgroundModes: [fetch]
+        NSSupportsLiveActivities: true   # "Rain starting in 12 min" on the Lock Screen and Dynamic Island
         BGTaskSchedulerPermittedIdentifiers: [io.dialcheck.weather.alerts]
         CFBundleURLTypes:   # doppleriq://dashboard (widget taps open the Dashboard)
           - CFBundleURLName: io.dialcheck.weather
@@ -81,3 +86,42 @@ targets:
         ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
         ENABLE_RESOURCE_ACCESS_LOCATION: YES
         ENABLE_HARDENED_RUNTIME: YES
+
+  # Apple Watch: conditions, alerts, radar rain timing, a radar picture (Digital Crown zooms) and the next hours.
+  # Runs on its own (no iPhone needed once installed) and ships inside the iPhone app.
+  DopplerIQWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: Watch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.dialcheck.weather.watchkitapp
+        PRODUCT_NAME: DopplerIQWatch
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: DopplerIQ
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: io.dialcheck.weather
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Shows the weather and radar where you are."
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
+
+  # Apple TV: big-screen radar loop with conditions, alerts and the 7-day forecast.
+  # Same bundle ID as the iPhone app so it's one App Store listing (Universal Purchase).
+  DopplerIQTV:
+    type: application
+    platform: tvOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: TV
+      - path: Watch/WatchWeather.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.dialcheck.weather
+        PRODUCT_NAME: DopplerIQTV
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: DopplerIQ
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Shows the weather and radar where you are."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "3"

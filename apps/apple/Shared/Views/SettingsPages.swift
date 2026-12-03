@@ -126,9 +126,13 @@ struct NotificationsPage: View {
 
             KitSectionHeader(text: "Rain")
             KitNavRow(title: "Rain Alerts", value: prefs.rainLevel.title, icon: "cloud.rain.fill") { RainLevelPage() }
-            KitFooter(text: "A heads-up when rain is expected at your location within about 45 minutes.")
+            KitFooter(text: "A heads-up when rain is expected at your location within about 45 minutes, timed from radar storm motion.")
+            #if os(iOS)
+            KitToggleRow(title: "Rain on Lock Screen", subtitle: "Live Activity and Dynamic Island countdown when rain is within an hour",
+                         isOn: Binding(get: { RainActivity.enabled }, set: { RainActivity.enabled = $0; prefs.objectWillChange.send() }))
+            #endif
 
-            KitSectionHeader(text: "NWS Weather Alerts (USA)")
+            KitSectionHeader(text: "Weather & Emergency Alerts (USA)")
             ForEach(AlertCategory.allCases) { c in
                 KitNavToggleRow(title: c.title, value: prefs.category(c) ? prefs.summary(c) : nil,
                                 isOn: Binding(get: { prefs.category(c) }, set: { prefs.setCategory(c, $0) })) {

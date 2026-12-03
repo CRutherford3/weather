@@ -4,7 +4,7 @@ import Combine
 /// Which NWS alerts to send, quiet hours and the rain heads-up. Saved in UserDefaults so the
 /// background check (AlertMonitor) can read them without the app's UI running.
 enum AlertCategory: String, CaseIterable, Identifiable {
-    case storms, flood, tropical, winter, air, marine, special
+    case storms, flood, tropical, winter, air, marine, special, emergency, radar
     var id: String { rawValue }
 
     var title: String {
@@ -16,6 +16,8 @@ enum AlertCategory: String, CaseIterable, Identifiable {
         case .air: return "Air, Dust, Smoke"
         case .marine: return "Marine"
         case .special: return "Special"
+        case .emergency: return "Emergencies"
+        case .radar: return "Hail, Tropics, Earthquakes"
         }
     }
 
@@ -39,8 +41,12 @@ enum AlertCategory: String, CaseIterable, Identifiable {
         case .special: return ["Dense Fog Advisory", "Freezing Fog Advisory", "Extreme Heat Warning", "Extreme Heat Watch",
                                "Heat Advisory", "High Wind Warning", "High Wind Watch", "Wind Advisory", "Red Flag Warning",
                                "Fire Weather Watch", "Fire Warning", "Special Weather Statement", "Hazardous Weather Outlook",
-                               "Tsunami Warning", "Tsunami Watch", "Earthquake Warning", "Volcano Warning", "Avalanche Warning",
-                               "Evacuation Immediate", "Shelter In Place Warning", "Civil Emergency Message"]
+                               "Tsunami Warning", "Tsunami Watch", "Earthquake Warning", "Volcano Warning", "Avalanche Warning"]
+        case .emergency: return ["Evacuation Immediate", "Shelter In Place Warning", "Civil Emergency Message", "Civil Danger Warning",
+                                 "Child Abduction Emergency", "Law Enforcement Warning", "Local Area Emergency", "Hazardous Materials Warning",
+                                 "Nuclear Power Plant Warning", "Radiological Hazard Warning", "911 Telephone Outage Emergency", "Blue Alert"]
+        // Not NWS products: DopplerIQ's own checks (radar hail estimate, National Hurricane Center, USGS)
+        case .radar: return [AlertPrefs.hailEvent, AlertPrefs.tropicsEvent, AlertPrefs.quakeEvent]
         }
     }
 }
@@ -63,6 +69,9 @@ enum RainLevel: Int, CaseIterable, Identifiable {
 
 enum AlertPrefs {
     private static let d = UserDefaults.standard
+    static let hailEvent = "Large Hail Estimated by Radar"
+    static let tropicsEvent = "New or Strengthening Tropical Storm"
+    static let quakeEvent = "Nearby Earthquake"
 
     /// Noisy or follow-up products start off; everything else starts on.
     static let offByDefault: Set<String> = ["Hazardous Weather Outlook", "Special Weather Statement", "Severe Weather Statement",
@@ -72,7 +81,8 @@ enum AlertPrefs {
     static let breakThrough: Set<String> = ["Tornado Warning", "Extreme Wind Warning", "Flash Flood Warning", "Hurricane Warning",
                                             "Storm Surge Warning", "Typhoon Warning", "Tsunami Warning", "Earthquake Warning",
                                             "Evacuation Immediate", "Shelter In Place Warning", "Civil Emergency Message",
-                                            "Snow Squall Warning", "Dust Storm Warning"]
+                                            "Snow Squall Warning", "Dust Storm Warning", "Civil Danger Warning", "Child Abduction Emergency",
+                                            "Hazardous Materials Warning", "Nuclear Power Plant Warning", "Radiological Hazard Warning"]
 
     static func categoryOn(_ c: AlertCategory) -> Bool { !(d.stringArray(forKey: "alertCatsOff") ?? []).contains(c.rawValue) }
     static func setCategory(_ c: AlertCategory, _ on: Bool) {

@@ -348,6 +348,9 @@ struct DopplerIQWidgets: WidgetBundle {
         DopplerIQWidget()
         TemperatureWidget()
         MoreWidgets().body
+        #if os(iOS)
+        RainLiveActivity()
+        #endif
     }
 }
 
