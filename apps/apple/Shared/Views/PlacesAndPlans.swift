@@ -43,20 +43,30 @@ struct SearchView: View {
 }
 
 /// Ad slot. Shows a house ad until Google AdMob is connected (iPhone/iPad only; AdMob doesn't support Mac).
+/// House ads alternate between ClaimSheet and DopplerIQ Plus.
 struct AdBanner: View {
     enum Kind { case banner, inline }
     var kind: Kind
     @EnvironmentObject var store: Store
+    @Environment(\.openURL) private var openURL
     @State private var showPlans = false
+    @State private var showClaimSheet = AdBanner.nextIsClaimSheet()
+    private static var count = 0
+    private static func nextIsClaimSheet() -> Bool { count += 1; return count % 2 == 1 }
+    private static let claimSheetURL = URL(string: "https://claimsheet.io/?s=doppleriq-app")!
     var body: some View {
-        Button { showPlans = true } label: {
+        Button {
+            if showClaimSheet { openURL(AdBanner.claimSheetURL) } else { showPlans = true }
+        } label: {
             VStack(spacing: 2) {
                 Text("ADVERTISEMENT").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
-                Text("Go ad-free with DopplerIQ Plus").font(.subheadline.bold())
-                if kind == .inline { Text("Every map layer, no ads. From $24.99/yr").font(.caption).foregroundStyle(.secondary) }
+                Text(showClaimSheet ? "Storm damage? Get your claim ready." : "Go ad-free with DopplerIQ Plus").font(.subheadline.bold())
+                if kind == .inline {
+                    Text(showClaimSheet ? "List everything you lost with ClaimSheet" : "Every map layer, no ads. From $24.99/yr").font(.caption).foregroundStyle(.secondary)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: kind == .banner ? 50 : 90)
-            .background(LinearGradient(colors: [.purple.opacity(0.25), .blue.opacity(0.15)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 12))
+            .background(LinearGradient(colors: showClaimSheet ? [.green.opacity(0.25), .blue.opacity(0.15)] : [.purple.opacity(0.25), .blue.opacity(0.15)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $showPlans) { PlansView().environmentObject(store) }

@@ -86,6 +86,8 @@ export function gate(feature, label) {
 // kind: banner (320x50 / 728x90), box (300x250), inline (fluid card), tall (160x600)
 export const adSlot = (kind) => (has('plus') ? '' : `<div class="ad ad-${kind}" data-ad="${kind}"></div>`);
 let adsLoaded = false;
+let houseAdCount = 0;
+const CLAIMSHEET_URL = 'https://claimsheet.io/?s=doppleriq';
 export function fillAds(root = document) {
   const off = has('plus');
   $$('.ad', root).forEach((el) => {
@@ -96,8 +98,13 @@ export function fillAds(root = document) {
       el.innerHTML = `<span class="ad-label">Advertisement</span><ins class="adsbygoogle" style="display:block" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slots[el.dataset.ad]}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* blocked */ }
     } else {
-      el.innerHTML = `<span class="ad-label">Advertisement</span><button class="house-ad" data-house><b>Go ad-free with DopplerIQ Plus</b><span>Every map layer, no ads. From $24.99/yr</span></button>`;
-      $('[data-house]', el).onclick = () => openPricing();
+      // House ads alternate between ClaimSheet and DopplerIQ Plus.
+      if (houseAdCount++ % 2 === 0) {
+        el.innerHTML = `<span class="ad-label">Advertisement</span><a class="house-ad house-claim" href="${CLAIMSHEET_URL}" target="_blank" rel="noopener"><b>Storm damage? Get your claim ready.</b><span>List everything you lost with ClaimSheet</span></a>`;
+      } else {
+        el.innerHTML = `<span class="ad-label">Advertisement</span><button class="house-ad" data-house><b>Go ad-free with DopplerIQ Plus</b><span>Every map layer, no ads. From $24.99/yr</span></button>`;
+        $('[data-house]', el).onclick = () => openPricing();
+      }
     }
   });
 }
