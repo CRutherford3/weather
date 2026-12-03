@@ -25,6 +25,7 @@
     claimsheet: {
       url: 'https://claimsheet.io/', name: 'ClaimSheet', color: '#16a34a',
       items: [
+        { tag: 'Storm ready', img: 'Isolated_supercell_-_NOAA.jpg', h: 'Be prepared for when the weather strikes.', s: 'Make your home inventory now, before you ever need it.', cta: 'Get storm ready' },
         { tag: 'Tornado damage', img: 'FEMA_-_44359_-_Oklahoma_tornado_destroyed_home.jpg', h: 'Tornado took your stuff?', s: 'List everything you lost in one place. Adjuster-ready.', cta: 'Start my list' },
         { tag: 'Hurricane damage', img: 'Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg', h: "Don't leave money on the table.", s: 'Every item counts. Build your contents list tonight.', cta: 'Start my list' },
         { tag: 'Storm damage', img: 'Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg', h: 'Storm damage? Get your claim ready.', s: 'Photos, prices and ages for every item, organized.', cta: 'Start my list' },

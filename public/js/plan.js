@@ -101,9 +101,11 @@ export function fillAds(root = document) {
     } else {
       // House ads rotate: ClaimSheet, DialCheck, DopplerIQ Plus.
       const pick = houseAdCount++ % 3;
-      if (pick < 2) {
+      // The radar map spot always rotates ClaimSheet and DialCheck; other spots mix in the Plus ad.
+      if (pick < 2 || el.closest('.ad-float')) {
         const size = el.dataset.ad === 'box' || el.dataset.ad === 'tall' ? 'box' : 'wide';
-        el.innerHTML = `<div class="xpromo-slot" data-brand="${pick === 0 ? 'claimsheet' : 'dialcheck'}" data-size="${size}" style="width:100%;height:100%"></div>`;
+        const order = pick === 1 ? 'dialcheck,claimsheet' : 'claimsheet,dialcheck';
+        el.innerHTML = `<div class="xpromo-slot" data-rotate="${order}" data-size="${size}" style="width:100%;height:100%"></div>`;
         if (window.XPromo) window.XPromo.run(el);
       } else {
         el.innerHTML = `<span class="ad-label">Advertisement</span><button class="house-ad" data-house><b>Go ad-free with DopplerIQ Plus</b><span>Every map layer, no ads. From $24.99/yr</span></button>`;
