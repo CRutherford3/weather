@@ -528,6 +528,7 @@ a.house-ad { text-decoration: none; }
   .ad-float .house-claim img { width: 56px; max-width: 56px; box-shadow: none; border-radius: 6px; }
   .ad-float .ha-icon { display: grid !important; width: 32px; height: 32px; font-size: 16px; }
   .ad-float .ha-text { display: grid !important; } .ad-float .ha-text b { font-size: 12.5px; } .ad-float .ha-text em { display: none; } .ad-float .ha-icon svg { width: 18px; height: 18px; }
+  .ad-float .ad .xp-ad.xp-box { min-height: 0; height: 50px; border-radius: 12px; } .ad-float .ad .xp-ad .xp-body { max-width: none; padding: 6px 12px; gap: 1px; } .ad-float .xp-s, .ad-float .xp-tag, .ad-float .xp-phone, .ad-float .xp-adlabel { display: none; } .ad-float .xp-h { font-size: 13.5px; } .ad-float .xp-cta { margin: 0; padding: 0; background: none; box-shadow: none; font-size: 11.5px; color: #fff; opacity: .85; }
   .ad-inline { grid-column: 1 / -1; min-height: 120px; }
   #toolPlaces { display: none; }
 }
@@ -737,3 +738,6 @@ body.split .crosshair { top: 25%; }
 .acct-in { width: 100%; box-sizing: border-box; font-size: 17px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); }
 .acct-in.code { font-size: 26px; letter-spacing: 8px; text-align: center; font-weight: 700; }
 .acct .btn.wide { width: 100%; margin: 12px 0 0; }
+
+/* photo cross-promo cards inside ad slots */
+.ad .xpromo-slot { display: block; justify-self: stretch; align-self: stretch; width: 100%; } .ad .xp-ad { border-radius: 14px; height: 100%; } .ad-box .xp-ad { min-height: 250px; } .ad-banner .xp-ad { min-height: 150px; }

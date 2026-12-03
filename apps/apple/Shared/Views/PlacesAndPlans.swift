@@ -52,7 +52,14 @@ struct AdBanner: View {
     @Environment(\.openURL) private var openURL
     @State private var showPlans = false
     @State private var house = AdBanner.nextHouse()
-    @State private var claimImage = Bool.random() ? "ClaimAdStorm" : "ClaimAdFlood"
+    @State private var claimPhoto = AdBanner.claimPhotos.randomElement()!
+    /// Public domain FEMA/NOAA photos on Wikimedia Commons.
+    private static let claimPhotos = [
+        "FEMA_-_44359_-_Oklahoma_tornado_destroyed_home.jpg",
+        "Effects_of_Hurricane_Charley_from_FEMA_Photo_Library_7.jpg",
+        "Hurricane_damage_to_mobile_home_in_Davie_Florida.jpg",
+        "Golf_ball_sized_hail_-_NOAA.jpg"
+    ].map { URL(string: "https://commons.wikimedia.org/wiki/Special:FilePath/\($0)?width=640")! }
     private static var count = 0
     private static func nextHouse() -> House {
         count += 1
@@ -63,7 +70,7 @@ struct AdBanner: View {
 
     private var title: String {
         switch house {
-        case .claimSheet: return "Storm damage? Get your claim ready."
+        case .claimSheet: return "Storm damage? Don't leave money on the table."
         case .dialCheck: return "Who keeps calling you?"
         case .plus: return "Go ad-free with DopplerIQ Plus"
         }
@@ -93,9 +100,12 @@ struct AdBanner: View {
         } label: {
             HStack(spacing: 12) {
                 if house == .claimSheet {
-                    Image(claimImage).resizable().aspectRatio(400.0 / 260.0, contentMode: .fill)
-                        .frame(width: kind == .banner ? 62 : 120, height: kind == .banner ? 40 : 78)
-                        .clipShape(RoundedRectangle(cornerRadius: kind == .banner ? 6 : 10))
+                    AsyncImage(url: claimPhoto) { phase in
+                        if let img = phase.image { img.resizable().aspectRatio(contentMode: .fill) }
+                        else { LinearGradient(colors: [.green.opacity(0.5), .blue.opacity(0.4)], startPoint: .topLeading, endPoint: .bottomTrailing) }
+                    }
+                    .frame(width: kind == .banner ? 62 : 120, height: kind == .banner ? 40 : 78)
+                    .clipShape(RoundedRectangle(cornerRadius: kind == .banner ? 6 : 10))
                 } else if house == .dialCheck {
                     Image(systemName: "phone.fill").font(kind == .banner ? .body : .title2)
                         .foregroundStyle(Color(red: 0.10, green: 0.07, blue: 0.02))

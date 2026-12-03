@@ -101,11 +101,10 @@ export function fillAds(root = document) {
     } else {
       // House ads rotate: ClaimSheet, DialCheck, DopplerIQ Plus.
       const pick = houseAdCount++ % 3;
-      if (pick === 0) {
-        const img = houseAdCount % 2 ? 'claim-storm' : 'claim-flood';
-        el.innerHTML = `<span class="ad-label">Advertisement</span><a class="house-ad house-claim" href="${CLAIMSHEET_URL}" target="_blank" rel="noopener"><img src="/img/${img}.svg" alt="Storm-damaged home" width="400" height="260"><span class="ha-text"><b>Storm damage? Get your claim ready.</b><span>List everything you lost with ClaimSheet. Start free.</span><em>Start my list ›</em></span></a>`;
-      } else if (pick === 1) {
-        el.innerHTML = `<span class="ad-label">Advertisement</span><a class="house-ad house-dial" href="${DIALCHECK_URL}" target="_blank" rel="noopener"><span class="ha-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></span><span class="ha-text"><b>Who keeps calling you?</b><span>Look up any number free with DialCheck</span><em>Check a number ›</em></span></a>`;
+      if (pick < 2) {
+        const size = el.dataset.ad === 'box' || el.dataset.ad === 'tall' ? 'box' : 'wide';
+        el.innerHTML = `<div class="xpromo-slot" data-brand="${pick === 0 ? 'claimsheet' : 'dialcheck'}" data-size="${size}" style="width:100%;height:100%"></div>`;
+        if (window.XPromo) window.XPromo.run(el);
       } else {
         el.innerHTML = `<span class="ad-label">Advertisement</span><button class="house-ad" data-house><b>Go ad-free with DopplerIQ Plus</b><span>Every map layer, no ads. From $24.99/yr</span></button>`;
         $('[data-house]', el).onclick = () => openPricing();
