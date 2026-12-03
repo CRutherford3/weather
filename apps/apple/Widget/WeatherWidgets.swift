@@ -147,7 +147,7 @@ enum WxLoader {
     }
     private static func json(_ url: URL) async -> [String: Any]? {
         var r = URLRequest(url: url); r.timeoutInterval = 15
-        r.setValue("DopplerIQWeather/1.0 (github.com/CRutherford3/weather)", forHTTPHeaderField: "User-Agent")
+        r.setValue("DopplerIQWeather/1.0 (support@dialcheck.io)", forHTTPHeaderField: "User-Agent")
         guard let d = try? await URLSession.shared.data(for: r).0 else { return nil }
         return try? JSONSerialization.jsonObject(with: d) as? [String: Any]
     }

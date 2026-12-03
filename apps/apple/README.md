@@ -20,7 +20,7 @@ One universal SwiftUI app. iPhone gets the MyRadar-style tabs; iPad and Mac get 
    No Homebrew yet? Install it first from https://brew.sh
 3. Get the code and generate the Xcode project:
    ```
-   git clone https://github.com/CRutherford3/weather.git
+   git clone <this repository URL>
    cd weather/apps/apple
    xcodegen generate
    open Weather.xcodeproj
@@ -38,8 +38,8 @@ If Xcode shows a build error, copy the error text and send it to me.
 0. Turn on the public privacy and support pages: on GitHub open the **weather** repo > **Settings** > **Pages**.
    Under Build and deployment pick **Deploy from a branch**, branch **main**, folder **/docs**, and Save.
    In a minute or two these work (use them in App Store Connect):
-   - Privacy Policy URL: https://crutherford3.github.io/weather/privacy.html
-   - Support URL: https://crutherford3.github.io/weather/support.html
+   - Privacy Policy URL: https://weather.dialcheck.io/privacy.html
+   - Support URL: https://weather.dialcheck.io/support.html
 
 1. https://appstoreconnect.apple.com > **Apps** > **+** > New App. Platforms: **iOS** and **macOS**.
    Bundle ID: `io.dialcheck.weather`. Name: DopplerIQ.
