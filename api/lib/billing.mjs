@@ -126,3 +126,29 @@ export async function applySubscription(sub) {
 }
 
 export const rank = (p) => RANK[p] ?? 0;
+
+// ---------- alert webhooks (Pro) ----------
+// Stored separately so the 5-minute sender can list them without reading every account.
+const hooks = () => getStore({ name: 'webhooks', consistency: 'strong' });
+export const getHook = async (email) => (await hooks().get(key(email), { type: 'json' })) || null;
+export const saveHook = (h) => hooks().setJSON(key(h.email), { ...h, updated: Date.now() });
+export const deleteHook = (email) => hooks().delete(key(email));
+export async function listHooks() {
+  const { blobs } = await hooks().list();
+  const out = [];
+  for (const b of blobs) { const h = await hooks().get(b.key, { type: 'json' }); if (h) out.push({ ...h, _key: b.key }); }
+  return out;
+}
+export const saveHookRaw = (k, h) => hooks().setJSON(k, h);
+/** https only, no local or private network addresses. */
+export function okHookUrl(u) {
+  try {
+    const x = new URL(u);
+    if (x.protocol !== 'https:') return false;
+    const h = x.hostname.toLowerCase();
+    if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return false;
+    if (/^(\d+\.){3}\d+$/.test(h) && /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.)/.test(h)) return false;
+    if (h.includes(':')) return false; // IPv6 literals
+    return u.length <= 500;
+  } catch { return false; }
+}

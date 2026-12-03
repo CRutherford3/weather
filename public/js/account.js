@@ -121,3 +121,8 @@ export async function handleReturn() {
   }
   toast('Payment received. If your plan does not unlock in a minute, reload the page.', 8000);
 }
+
+// ---------- alert webhooks (Pro) ----------
+export const getWebhook = () => call('/api/account/webhook');
+export const saveWebhook = (url, places, test = false) => call('/api/account/webhook', { url, places, test });
+export const removeWebhook = () => call('/api/account/webhook', { remove: true });

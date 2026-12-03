@@ -8,6 +8,8 @@ import * as B from "../../lib/billing.mjs";
 //   GET  /api/account/me        (Bearer token)     -> { account }
 //   POST /api/account/checkout  { item, site }     -> { url } Stripe Checkout, or { upgraded: true } when switching plans
 //   POST /api/account/portal    { site }           -> { url } Stripe customer portal (cancel, change card, receipts)
+//   GET  /api/account/webhook                      -> { hook } (Pro) alert webhook settings
+//   POST /api/account/webhook   { url, places, remove, test } -> save, delete or send a test
 export default async (req: Request) => {
   const origin = B.allowedOrigin(req.headers.get("origin"));
   const cors: Record<string, string> = origin
@@ -94,6 +96,25 @@ export default async (req: Request) => {
       return json({ url: session.url });
     }
 
+    if (action === "webhook") {
+      if (B.rank(a.plan) < B.rank("pro")) return json({ error: "pro" }, 403);
+      if (req.method !== "POST") return json({ hook: await B.getHook(email) });
+      if (body.remove) { await B.deleteHook(email); return json({ hook: null }); }
+      const url = String(body.url || "").trim();
+      if (!B.okHookUrl(url)) return json({ error: "bad_url" }, 400);
+      const places = (Array.isArray(body.places) ? body.places : []).slice(0, 10)
+        .map((p: any) => ({ name: String(p.name || "Place").slice(0, 60), lat: Number(p.lat), lon: Number(p.lon) }))
+        .filter((p: any) => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180);
+      if (!places.length) return json({ error: "no_places" }, 400);
+      if (body.test) {
+        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "User-Agent": "DopplerIQ-Webhook/1.0" }, body: JSON.stringify({ type: "test", app: "DopplerIQ", text: "Test alert from DopplerIQ. Your webhook is working.", place: places[0], time: new Date().toISOString() }), signal: AbortSignal.timeout(8000) }).catch((e) => ({ ok: false, status: 0, statusText: e?.message } as any));
+        return json({ ok: r.ok, status: r.status });
+      }
+      const prev = await B.getHook(email);
+      await B.saveHook({ email, url, places, sent: prev?.sent || [], hail: prev?.hail || {} });
+      return json({ hook: await B.getHook(email) });
+    }
+
     if (action === "portal") {
       if (!a.customerId) return json({ error: "no_customer" }, 404);
       const p = await B.stripe().billingPortal.sessions.create({ customer: a.customerId, return_url: `${site}/` });
@@ -108,6 +129,6 @@ export default async (req: Request) => {
 };
 
 export const config: Config = {
-  path: ["/api/account/start", "/api/account/verify", "/api/account/me", "/api/account/checkout", "/api/account/portal"],
+  path: ["/api/account/start", "/api/account/verify", "/api/account/me", "/api/account/checkout", "/api/account/portal", "/api/account/webhook"],
   rateLimit: { action: "rate_limit", aggregateBy: ["ip", "domain"], windowSize: 60, windowLimit: 30 },
 };

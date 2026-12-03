@@ -6,7 +6,7 @@ import * as Map from './map.js';
 import { initDashboard, updateDashboard, showDashboard } from './dashboard.js';
 import { plan, setPlan, can, gate, openPricing, fillAds, adSlot, TIERS, badge, FREE_WHILE_TESTING, openTestingNote } from './plan.js';
 import { initRoute, openRoute } from './route.js';
-import { account, openSignIn, signOut, manage, handleReturn } from './account.js';
+import { account, openSignIn, signOut, manage, handleReturn, getWebhook, saveWebhook, removeWebhook } from './account.js';
 import { loadMarine, marineHTML } from './marine.js';
 import { getData } from './util.js';
 import { initNotify, setEnabled as setNotify, enabled as notifyOn } from './notify.js';
@@ -430,6 +430,7 @@ function openSettings(view = 'main') {
     <div class="sheet-sub">Alerts</div>
     <div class="lrow"><div class="lrow-main"><span>Severe weather and rain alerts ${badge('plus')}</span></div><label class="tg${can('noAds') ? '' : ' locked'}"><input type="checkbox" id="setNotify" ${notifyOn() ? 'checked' : ''}><span></span></label></div>
     <p class="set-note">Warnings for your location and saved places, plus a heads-up before rain starts. In the browser these arrive while ${esc(APP_NAME)} is open in a tab; the iPhone, iPad and Mac apps alert you in the background.</p>
+    <button class="set-row" id="setHooks"><span><b>Alert webhooks ${badge('pro')}</b><small>Send warnings and hail alerts for your places to Slack, Discord, Home Assistant or your own app</small></span><i class="chev">›</i></button>
     <div class="sheet-sub">About</div>
     <button class="set-row" id="setAttrib"><span><b>Licenses & Attributions</b></span><i class="chev">›</i></button>
     <button class="set-row" id="setPrivacy"><span><b>Privacy</b></span><i class="chev">›</i></button>
@@ -452,9 +453,42 @@ function openSettings(view = 'main') {
       e.target.checked = await setNotify(e.target.checked);
       if (e.target.checked) toast('Alerts are on for your places');
     };
+    $('#setHooks', b).onclick = () => { if (!gate('webhooks', 'Alert webhooks')) return; if (!account()) { openSignIn(() => openWebhooks()); return; } openWebhooks(); };
     $('#setAttrib', b).onclick = () => openSettings('attrib');
     $('#setPrivacy', b).onclick = () => openSettings('privacy');
     $('#setReset', b).onclick = () => { store.set('layers2', null); store.set('mapStyle', 'auto'); location.reload(); };
+  });
+}
+
+// ---------- alert webhooks (Pro) ----------
+async function openWebhooks() {
+  const places = [...(state.loc ? [{ name: state.loc.name || 'My location', lat: state.loc.lat, lon: state.loc.lon }] : []), ...state.favs.map((f) => ({ name: f.name, lat: f.lat, lon: f.lon }))]
+    .filter((p, i, a) => a.findIndex((q) => Math.abs(q.lat - p.lat) < 0.01 && Math.abs(q.lon - p.lon) < 0.01) === i).slice(0, 10);
+  let hook = null;
+  try { hook = (await getWebhook()).hook; } catch (e) { if (e.code === 'pro') { openPricing('Alert webhooks are part of DopplerIQ Pro.'); return; } }
+  openSheet('Alert webhooks', `<button class="sheet-back" id="hkBack">‹ Settings</button><div class="set-pad">
+    <p class="set-note" style="margin-top:0">DopplerIQ checks your places every 5 minutes and sends new warnings, emergency messages and large hail (1 inch or bigger estimated by radar) to this address as JSON. Works with Slack and Discord incoming webhooks, Home Assistant, IFTTT, Zapier or your own server.</p>
+    <label class="hk-lbl">Webhook URL (https)<input id="hkUrl" type="url" inputmode="url" placeholder="https://hooks.slack.com/services/..." value="${esc(hook?.url || '')}"></label>
+    <div class="sheet-sub" style="padding-left:0">Places it watches</div>
+    ${places.length ? places.map((p) => `<div class="hk-place">📍 ${esc(p.name)}</div>`).join('') : '<p class="set-note">Save a place or turn on your location first.</p>'}
+    <p class="set-note">Uses your location and up to 10 saved places. Save again after changing your places.</p>
+    <div class="hk-btns"><button class="btn" id="hkSave">${hook ? 'Update' : 'Save'}</button><button class="btn ghost" id="hkTest">Send a test</button>${hook ? '<button class="btn ghost" id="hkDel">Turn off</button>' : ''}</div>
+    <p class="set-note" id="hkMsg"></p></div>`, (b) => {
+    const msg = (t) => { $('#hkMsg', b).textContent = t; };
+    $('#hkBack', b).onclick = () => openSettings();
+    const go = async (test) => {
+      const url = $('#hkUrl', b).value.trim();
+      if (!/^https:\/\//.test(url)) { msg('Enter an https:// address.'); return; }
+      if (!places.length) { msg('Add a place first.'); return; }
+      try {
+        const r = await saveWebhook(url, places, test);
+        if (test) msg(r.ok ? 'Test sent. Check your app or channel.' : `The address answered with an error (${r.status || 'no response'}).`);
+        else { msg('Saved. You\'ll get alerts for these places.'); toast('Webhook saved'); }
+      } catch (e) { msg(e.code === 'bad_url' ? 'That address can\'t be used. It has to be a public https URL.' : 'Couldn\'t save right now. Try again in a minute.'); }
+    };
+    $('#hkSave', b).onclick = () => go(false);
+    $('#hkTest', b).onclick = () => go(true);
+    const del = $('#hkDel', b); if (del) del.onclick = async () => { try { await removeWebhook(); toast('Webhook turned off'); openWebhooks(); } catch { msg('Couldn\'t turn it off right now.'); } };
   });
 }
 
