@@ -43,30 +43,76 @@ struct SearchView: View {
 }
 
 /// Ad slot. Shows a house ad until Google AdMob is connected (iPhone/iPad only; AdMob doesn't support Mac).
-/// House ads alternate between ClaimSheet and DopplerIQ Plus.
+/// House ads rotate: ClaimSheet, DialCheck, DopplerIQ Plus.
 struct AdBanner: View {
     enum Kind { case banner, inline }
+    enum House { case claimSheet, dialCheck, plus }
     var kind: Kind
     @EnvironmentObject var store: Store
     @Environment(\.openURL) private var openURL
     @State private var showPlans = false
-    @State private var showClaimSheet = AdBanner.nextIsClaimSheet()
+    @State private var house = AdBanner.nextHouse()
+    @State private var claimImage = Bool.random() ? "ClaimAdStorm" : "ClaimAdFlood"
     private static var count = 0
-    private static func nextIsClaimSheet() -> Bool { count += 1; return count % 2 == 1 }
+    private static func nextHouse() -> House {
+        count += 1
+        switch count % 3 { case 1: return .claimSheet; case 2: return .dialCheck; default: return .plus }
+    }
     private static let claimSheetURL = URL(string: "https://claimsheet.io/?s=doppleriq-app")!
+    private static let dialCheckURL = URL(string: "https://dialcheck.io/?s=doppleriq-app")!
+
+    private var title: String {
+        switch house {
+        case .claimSheet: return "Storm damage? Get your claim ready."
+        case .dialCheck: return "Who keeps calling you?"
+        case .plus: return "Go ad-free with DopplerIQ Plus"
+        }
+    }
+    private var subtitle: String {
+        switch house {
+        case .claimSheet: return "List everything you lost with ClaimSheet. Start free."
+        case .dialCheck: return "Look up any number free with DialCheck"
+        case .plus: return "Every map layer, no ads. From $24.99/yr"
+        }
+    }
+    private var colors: [Color] {
+        switch house {
+        case .claimSheet: return [.green.opacity(0.25), .blue.opacity(0.15)]
+        case .dialCheck: return [.orange.opacity(0.28), .blue.opacity(0.12)]
+        case .plus: return [.purple.opacity(0.25), .blue.opacity(0.15)]
+        }
+    }
+
     var body: some View {
         Button {
-            if showClaimSheet { openURL(AdBanner.claimSheetURL) } else { showPlans = true }
-        } label: {
-            VStack(spacing: 2) {
-                Text("ADVERTISEMENT").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
-                Text(showClaimSheet ? "Storm damage? Get your claim ready." : "Go ad-free with DopplerIQ Plus").font(.subheadline.bold())
-                if kind == .inline {
-                    Text(showClaimSheet ? "List everything you lost with ClaimSheet" : "Every map layer, no ads. From $24.99/yr").font(.caption).foregroundStyle(.secondary)
-                }
+            switch house {
+            case .claimSheet: openURL(AdBanner.claimSheetURL)
+            case .dialCheck: openURL(AdBanner.dialCheckURL)
+            case .plus: showPlans = true
             }
+        } label: {
+            HStack(spacing: 12) {
+                if house == .claimSheet {
+                    Image(claimImage).resizable().aspectRatio(400.0 / 260.0, contentMode: .fill)
+                        .frame(width: kind == .banner ? 62 : 120, height: kind == .banner ? 40 : 78)
+                        .clipShape(RoundedRectangle(cornerRadius: kind == .banner ? 6 : 10))
+                } else if house == .dialCheck {
+                    Image(systemName: "phone.fill").font(kind == .banner ? .body : .title2)
+                        .foregroundStyle(Color(red: 0.10, green: 0.07, blue: 0.02))
+                        .frame(width: kind == .banner ? 34 : 52, height: kind == .banner ? 34 : 52)
+                        .background(Color(red: 0.95, green: 0.65, blue: 0.09), in: Circle())
+                }
+                VStack(alignment: house == .plus ? .center : .leading, spacing: 2) {
+                    Text("ADVERTISEMENT").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(title).font(.subheadline.bold()).lineLimit(2)
+                    if kind == .inline { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+                }
+                .frame(maxWidth: house == .plus ? .infinity : nil, alignment: house == .plus ? .center : .leading)
+                if house != .plus { Spacer(minLength: 0) }
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: kind == .banner ? 50 : 90)
-            .background(LinearGradient(colors: showClaimSheet ? [.green.opacity(0.25), .blue.opacity(0.15)] : [.purple.opacity(0.25), .blue.opacity(0.15)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 12))
+            .background(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .sheet(isPresented: $showPlans) { PlansView().environmentObject(store) }

@@ -500,7 +500,22 @@ body.panel-open .panel { transform: none; }
 .house-ad { border: 0; background: linear-gradient(135deg, rgba(139,92,246,.22), rgba(56,189,248,.14)); width: 100%; height: 100%; display: grid; place-content: center; gap: 2px; padding: 16px 10px 10px; text-align: center; color: var(--text); }
 .house-ad span { font-size: 12.5px; color: var(--muted); }
 a.house-ad { text-decoration: none; }
-.house-claim { background: linear-gradient(135deg, rgba(34,197,94,.22), rgba(56,189,248,.14)); }
+/* cross-promo house ads (ClaimSheet, DialCheck) */
+.house-claim, .house-dial { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; text-align: left; place-content: stretch; padding: 18px 14px 12px; }
+.house-claim { background: linear-gradient(135deg, rgba(34,197,94,.20), rgba(56,189,248,.12)); }
+.house-dial { background: linear-gradient(135deg, rgba(242,165,22,.22), rgba(56,189,248,.10)); }
+.house-claim img { width: 132px; height: auto; aspect-ratio: 400 / 260; object-fit: cover; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.ha-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: rgba(242,165,22,.9); color: #1a1204; }
+.ha-text { display: grid; gap: 3px; }
+.ha-text b { font-size: 15px; line-height: 1.25; color: var(--text); }
+.ha-text em { font-style: normal; font-weight: 700; font-size: 12.5px; color: var(--text); opacity: .9; margin-top: 2px; }
+.ad-box .house-claim, .ad-tall .house-claim, .ad-box .house-dial, .ad-tall .house-dial { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: center; }
+.ad-box .house-claim img { width: auto; height: 108px; max-width: 100%; }
+.ad-box .house-claim, .ad-box .house-dial { gap: 8px; padding: 20px 12px 10px; }
+.ad-box .ha-text b { font-size: 14px; }
+.ad-box .house-claim .ha-text > span { font-size: 12px; }
+.ad-tall .house-claim img { width: 100%; max-width: 260px; }
+.ad-tall .house-claim img { max-width: 100%; }
 .ad-banner { min-height: 90px; } .ad-inline { min-height: 250px; grid-column: span 4; } .ad-box { width: 300px; height: 250px; }
 .ad-row:empty { display: none; }
 .ad-float { position: absolute; z-index: 15; left: 12px; bottom: 16px; }
@@ -509,6 +524,10 @@ a.house-ad { text-decoration: none; }
 @media (max-width: 760px) {
   .ad-float { display: block; left: 50%; transform: translateX(-50%); bottom: calc(158px + env(safe-area-inset-bottom)); }
   .ad-float .ad-box { width: 320px; height: 50px; } .ad-float .house-ad { padding: 12px 8px 4px; } .ad-float .house-ad b { font-size: 13px; } .ad-float .house-ad span { display: none; }
+  .ad-float .house-claim, .ad-float .house-dial { grid-template-columns: auto 1fr; gap: 8px; padding: 8px 8px 4px; text-align: left; justify-items: start; }
+  .ad-float .house-claim img { width: 56px; max-width: 56px; box-shadow: none; border-radius: 6px; }
+  .ad-float .ha-icon { display: grid !important; width: 32px; height: 32px; font-size: 16px; }
+  .ad-float .ha-text { display: grid !important; } .ad-float .ha-text b { font-size: 12.5px; } .ad-float .ha-text em { display: none; } .ad-float .ha-icon svg { width: 18px; height: 18px; }
   .ad-inline { grid-column: 1 / -1; min-height: 120px; }
   #toolPlaces { display: none; }
 }
