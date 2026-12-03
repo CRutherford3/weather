@@ -10,7 +10,7 @@
 
   var ADS = {
     doppleriq: {
-      url: 'https://weather.dialcheck.io/', name: 'DopplerIQ', color: '#2563eb',
+      url: 'https://doppleriq.app/', name: 'DopplerIQ', color: '#2563eb',
       items: [
         { tag: 'Severe weather', img: 'Dszpics1.jpg', h: 'Stay aware of severe weather.', s: 'Live radar, tornado warnings and alerts for where you are.', cta: 'Open live radar' },
         { tag: 'Pro radar', img: 'Supercell7_-_NOAA.jpg', h: 'Try a professional weather app.', s: 'Doppler velocity, storm tracks and the radar the pros use.', cta: 'Try DopplerIQ' },

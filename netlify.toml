@@ -2,6 +2,20 @@
   publish = "public"
   functions = "api/netlify/functions"
 
+# doppleriq.app is the primary address. The old address and www send visitors
+# (and search engines) to the same page on doppleriq.app.
+[[redirects]]
+  from = "https://weather.dialcheck.io/*"
+  to = "https://doppleriq.app/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.doppleriq.app/*"
+  to = "https://doppleriq.app/:splat"
+  status = 301
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]

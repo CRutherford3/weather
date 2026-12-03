@@ -42,7 +42,7 @@ enum WxText {
 }
 
 enum WxLoader {
-    static let web = "https://weather.dialcheck.io"
+    static let web = "https://doppleriq.app"
     private static func json(_ s: String, nws: Bool = false) async -> Any? {
         guard let u = URL(string: s) else { return nil }
         var r = URLRequest(url: u); r.timeoutInterval = 20

@@ -6,7 +6,7 @@ enum AppConfig {
     /// App revision shown at the bottom of Settings. Bumped with every change (last number = revision).
     static let version = "1.0.37"
     /// The website, used for links and for a few shared services (lightning, proxy).
-    static let webBase = URL(string: "https://weather.dialcheck.io")!
+    static let webBase = URL(string: "https://doppleriq.app")!
     /// Public data API (lightning strikes, feed proxy). Its own Netlify site, so the website can stay private.
     static let apiBase = URL(string: "https://doppleriq-api.netlify.app")!
     /// NWS asks every app to identify itself.
@@ -24,6 +24,6 @@ enum AppConfig {
     static let radarPack = "io.dialcheck.weather.radarpack"
 
     /// Public pages (GitHub Pages from the repo's docs folder). Use these same links in App Store Connect.
-    static let privacyURL = URL(string: "https://weather.dialcheck.io/privacy.html")!
-    static let supportURL = URL(string: "https://weather.dialcheck.io/support.html")!
+    static let privacyURL = URL(string: "https://doppleriq.app/privacy.html")!
+    static let supportURL = URL(string: "https://doppleriq.app/support.html")!
 }

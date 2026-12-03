@@ -18,9 +18,9 @@ export const ITEMS = {
 const RANK = { free: 0, plus: 1, pro: 2 };
 
 // Websites allowed to call the account API from a browser.
-const ORIGINS = [/^https:\/\/([a-z0-9-]+\.)*dialcheck\.io$/, /^https:\/\/doppleriq-api\.netlify\.app$/, /^http:\/\/localhost(:\d+)?$/];
+const ORIGINS = [/^https:\/\/([a-z0-9-]+\.)*dialcheck\.io$/, /^https:\/\/(www\.)?doppleriq\.app$/, /^https:\/\/doppleriq-api\.netlify\.app$/, /^http:\/\/localhost(:\d+)?$/];
 export const allowedOrigin = (o) => (o && ORIGINS.some((r) => r.test(o)) ? o : '');
-export const DEFAULT_SITE = 'https://weather.dialcheck.io';
+export const DEFAULT_SITE = 'https://doppleriq.app';
 
 let _stripe;
 export const stripe = () => (_stripe ||= new Stripe(env('STRIPE_SECRET_KEY')));

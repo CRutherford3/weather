@@ -38,8 +38,8 @@ If Xcode shows a build error, copy the error text and send it to me.
 0. Turn on the public privacy and support pages: on GitHub open the **weather** repo > **Settings** > **Pages**.
    Under Build and deployment pick **Deploy from a branch**, branch **main**, folder **/docs**, and Save.
    In a minute or two these work (use them in App Store Connect):
-   - Privacy Policy URL: https://weather.dialcheck.io/privacy.html
-   - Support URL: https://weather.dialcheck.io/support.html
+   - Privacy Policy URL: https://doppleriq.app/privacy.html
+   - Support URL: https://doppleriq.app/support.html
 
 1. https://appstoreconnect.apple.com > **Apps** > **+** > New App. Platforms: **iOS** and **macOS**.
    Bundle ID: `io.dialcheck.weather`. Name: DopplerIQ.
