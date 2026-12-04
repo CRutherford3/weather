@@ -6,7 +6,7 @@
 (function () {
   var SRC = (location.hostname.indexOf('claimsheet') > -1) ? 'claimsheet'
     : (location.hostname.indexOf('weather') > -1 || location.hostname.indexOf('doppler') > -1) ? 'doppleriq' : 'dialcheck';
-  function photo(file) { return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + file + '?width=960'; }
+  function photo(file) { return /^https?:/.test(file) ? file : 'https://commons.wikimedia.org/wiki/Special:FilePath/' + file + '?width=960'; }
 
   var ADS = {
     doppleriq: {
@@ -43,7 +43,10 @@
         { tag: 'Caller ID', h: "Don't answer blind.", s: 'Caller name, carrier and spam reports in seconds.', cta: 'Check a number', caller: 'No Caller ID', label: 'Reported 42 times' },
         { tag: 'Robocalls', h: 'Tired of robocalls?', s: 'See if a number is a known robocaller before you pick up.', cta: 'Check it', caller: '(800) 555-0148', label: 'Robocall' },
         { tag: 'Missed call', h: 'Missed a call? See who it was.', s: 'Reverse phone lookup. No sign-up.', cta: 'Look it up', caller: '(321) 555-0172', label: 'Unknown Caller' },
-        { tag: 'Scam alert', h: 'Is that call a scam?', s: 'Check spam reports from people who got the same call.', cta: 'Check a number', caller: 'Spam Likely', label: 'Reported 118 times' }
+        { tag: 'Scam alert', h: 'Is that call a scam?', s: 'Check spam reports from people who got the same call.', cta: 'Check a number', caller: 'Spam Likely', label: 'Reported 118 times' },
+        { tag: 'Caller ID', img: 'https://dialcheck.io/img/ad-safe-call.webp', pos: 'center 30%', h: "Know who's calling before you pick up.", s: 'Free reverse phone lookup for any US number.', cta: 'Search a number' },
+        { tag: 'Scam alert', img: 'https://dialcheck.io/img/ad-scam-likely.webp', pos: 'center 85%', h: 'Got a call that felt off?', s: 'Check it free before you call back.', cta: 'Check a number' },
+        { tag: 'Number lookup', img: 'https://dialcheck.io/img/ad-id-scan.webp', pos: 'center 40%', h: 'Texting someone new? Check them first.', s: 'See the line type and location of any US number.', cta: 'Look up a number' }
       ]
     }
   };
@@ -86,8 +89,8 @@
   }
   function card(br, a, size) {
     var b = ADS[br], href = b.url + '?s=' + SRC;
-    return '<a class="xp-ad xp-' + size + (br === 'dialcheck' ? ' xp-dial' : '') + '" style="--xp:' + b.color + '" href="' + href + '" target="_blank" rel="noopener">'
-      + (a.img ? '<img class="xp-bg" alt="" src="' + photo(a.img) + '" onerror="this.remove()">' : '')
+    return '<a class="xp-ad xp-' + size + (br === 'dialcheck' && a.caller ? ' xp-dial' : '') + '" style="--xp:' + b.color + '" href="' + href + '" target="_blank" rel="noopener">'
+      + (a.img ? '<img class="xp-bg" alt="" src="' + photo(a.img) + '"' + (a.pos ? ' style="object-position:' + a.pos + '"' : '') + ' onerror="this.remove()">' : '')
       + (a.caller ? '<span class="xp-phone" aria-hidden="true"><small style="font-size:9.5px;color:#aaa">incoming call</small><b>' + esc(a.caller) + '</b><i>' + esc(a.label) + '</i><span class="xp-btns"><span></span><span></span></span></span>' : '')
       + '<span class="xp-adlabel">Ad</span>'
       + '<span class="xp-body"><span class="xp-tag">' + b.name + ' &middot; ' + esc(a.tag) + '</span><span class="xp-h">' + esc(a.h) + '</span><span class="xp-s">' + esc(a.s) + '</span><span class="xp-cta">' + esc(a.cta) + ' &rsaquo;</span></span>'
